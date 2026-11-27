@@ -327,7 +327,7 @@ export default function AskPage() {
               </div>
               <div className="label">Merkle root</div>
               <div className="root">{receipt.root}</div>
-              <MerkleTree leaves={receipt.leaves} />
+              <div className="tree-wrap"><MerkleTree leaves={receipt.leaves} /></div>
               <table className="leaves">
                 <thead>
                   <tr>

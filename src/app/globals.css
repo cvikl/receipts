@@ -239,3 +239,10 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 }
 
 .nowreads { display: block; margin-top: 4px; font-size: 13px; color: var(--bad); }
+
+.checks li > span { min-width: 0; overflow-wrap: anywhere; }
+.tree-wrap { overflow-x: auto; }
+@media (max-width: 520px) {
+  .pill { white-space: normal; }
+  .tree { min-width: 560px; }
+}

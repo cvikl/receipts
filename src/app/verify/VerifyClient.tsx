@@ -341,7 +341,7 @@ export function VerifyClient() {
                   <div className="label" style={{ marginTop: 16 }}>
                     Merkle tree (red: leaves that no longer match)
                   </div>
-                  <MerkleTree leaves={receipt.leaves} badLeaves={badLeaves} />
+                  <div className="tree-wrap"><MerkleTree leaves={receipt.leaves} badLeaves={badLeaves} /></div>
                 </>
               )}
             </section>
