@@ -7,6 +7,7 @@ import {
 } from "@solana/web3.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
+import { Buffer } from "buffer";
 
 import type { AnchorInfo, Receipt } from "./receipt";
 

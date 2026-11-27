@@ -13,7 +13,7 @@ export function chainConfig(): { cluster: Cluster; rpcUrl: string; keypairPath: 
   if (cluster === "mainnet-beta") throw new Error("mainnet is not supported by this demo");
   const rpcUrl = process.env.SOLANA_RPC_URL || rpcFor(cluster);
   if (/mainnet/i.test(rpcUrl)) throw new Error("mainnet RPC URLs are refused by this demo");
-  const keypairPath = path.resolve(process.cwd(), process.env.SOLANA_KEYPAIR || DEFAULT_KEYPAIR);
+  const keypairPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.SOLANA_KEYPAIR || DEFAULT_KEYPAIR);
   return { cluster, rpcUrl, keypairPath };
 }
 
