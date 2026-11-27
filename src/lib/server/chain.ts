@@ -3,7 +3,16 @@ import path from "node:path";
 import { Connection, Keypair, LAMPORTS_PER_SOL, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 
 import type { AnchorInfo, Receipt } from "../receipt";
-import { PROGRAM_ID, anchorReceiptInstruction, assertNotMainnet, memoInstruction, receiptPda, rpcFor, type Cluster } from "../solana";
+import {
+  MEMO_PROGRAM_IDS,
+  PROGRAM_ID,
+  anchorReceiptInstruction,
+  assertNotMainnet,
+  memoInstruction,
+  receiptPda,
+  rpcFor,
+  type Cluster,
+} from "../solana";
 
 /** DEVNET ONLY. The demo signs with a throwaway keypair stored in .devnet/ (gitignored). */
 export const DEFAULT_KEYPAIR = ".devnet/devnet-only-throwaway.json";
@@ -79,7 +88,15 @@ export async function anchorOnChain(receipt: Receipt, prefer: "auto" | "program"
     );
   }
 
-  const ix = mode === "program" ? anchorReceiptInstruction(receipt, kp.publicKey) : memoInstruction(receipt, kp.publicKey);
+  let ix;
+  if (mode === "program") {
+    ix = anchorReceiptInstruction(receipt, kp.publicKey);
+  } else {
+    const infos = await connection.getMultipleAccountsInfo(MEMO_PROGRAM_IDS);
+    const memoId = MEMO_PROGRAM_IDS.find((_, i) => infos[i]?.executable);
+    if (!memoId) throw new Error("No SPL Memo program found on this cluster.");
+    ix = memoInstruction(receipt, kp.publicKey, memoId);
+  }
   const tx = new Transaction().add(ix);
   const signature = await sendAndConfirmTransaction(connection, tx, [kp], { commitment: "confirmed" });
   const status = await connection.getSignatureStatus(signature);

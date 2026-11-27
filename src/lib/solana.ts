@@ -12,7 +12,10 @@ import { Buffer } from "buffer";
 import type { AnchorInfo, Receipt } from "./receipt";
 
 export const PROGRAM_ID = new PublicKey("7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb");
+/** SPL Memo v2 and v1. Clusters differ in which one is deployed, so both are accepted. */
 export const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TyNKgM2Z1ZK3iBRp4Ed2h5");
+export const MEMO_V1_PROGRAM_ID = new PublicKey("Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo");
+export const MEMO_PROGRAM_IDS = [MEMO_PROGRAM_ID, MEMO_V1_PROGRAM_ID];
 export const RECEIPT_SEED = utf8ToBytes("receipt");
 export const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 
@@ -101,9 +104,9 @@ export function memoText(receipt: Receipt): string {
   return `prov-receipt/1 root=${receipt.root} answer=${receipt.answerHash} leaves=${receipt.leaves.length}`;
 }
 
-export function memoInstruction(receipt: Receipt, authority: PublicKey): TransactionInstruction {
+export function memoInstruction(receipt: Receipt, authority: PublicKey, programId = MEMO_PROGRAM_ID): TransactionInstruction {
   return new TransactionInstruction({
-    programId: MEMO_PROGRAM_ID,
+    programId,
     keys: [{ pubkey: authority, isSigner: true, isWritable: false }],
     data: Buffer.from(utf8ToBytes(memoText(receipt))),
   });
@@ -211,8 +214,9 @@ export async function checkOnChain(
     if (!tx) return { status: "not-found", mode: "memo", detail: "Anchoring transaction not found on this cluster." };
     if (tx.meta?.err) return { status: "mismatch", mode: "memo", detail: "Anchoring transaction failed on chain." };
     const keys = tx.transaction.message.staticAccountKeys;
-    const memoIdx = keys.findIndex((k) => k.equals(MEMO_PROGRAM_ID));
-    const ix = tx.transaction.message.compiledInstructions.find((c) => c.programIdIndex === memoIdx);
+    const ix = tx.transaction.message.compiledInstructions.find((c) =>
+      MEMO_PROGRAM_IDS.some((m) => keys[c.programIdIndex]?.equals(m)),
+    );
     if (!ix) return { status: "mismatch", mode: "memo", detail: "Transaction carries no memo." };
     const memo = new TextDecoder().decode(ix.data);
     const signerOk = keys[0].equals(authority);

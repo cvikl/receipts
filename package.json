@@ -13,11 +13,12 @@
     "typecheck": "tsc --noEmit",
     "program:build": "anchor build",
     "program:test": "anchor build && cargo test -p provenance_registry",
-    "localnet": "solana-test-validator --reset --ledger .localnet --bpf-program 7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb target/deploy/provenance_registry.so",
+    "localnet": "solana-test-validator --reset --quiet --ledger .localnet --url https://api.devnet.solana.com --clone Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo --bpf-program 7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb target/deploy/provenance_registry.so",
     "devnet:fund-info": "tsx scripts/wallet-info.ts",
     "devnet:deploy": "solana program deploy target/deploy/provenance_registry.so --program-id target/deploy/provenance_registry-keypair.json -k .devnet/devnet-only-throwaway.json -u devnet",
     "demo:anchor": "tsx scripts/demo-anchor.ts",
-    "demo:verify": "tsx scripts/verify-receipt.ts"
+    "demo:verify": "tsx scripts/verify-receipt.ts",
+    "localnet:fund": "solana airdrop 10 -k .devnet/devnet-only-throwaway.json -u localhost"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
