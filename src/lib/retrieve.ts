@@ -14,16 +14,23 @@ export function tokenize(text: string): string[] {
     .map(stem);
 }
 
-/** Very small suffix stripper, enough for "terminate/termination/terminated". */
-function stem(token: string): string {
+/** Small suffix stripper, enough to join "terminate", "terminated" and "termination". */
+export function stem(token: string): string {
   if (/^\d+$/.test(token)) return token;
-  for (const suffix of ["ations", "ation", "ings", "ing", "edly", "ed", "ies", "es", "s", "ly"]) {
-    if (token.length > suffix.length + 3 && token.endsWith(suffix)) return token.slice(0, -suffix.length);
+  let t = token;
+  if (t.length > 4 && /i(es|ed)$/.test(t)) t = t.slice(0, -3) + "y";
+  for (const suffix of ["ations", "ation", "ions", "ion", "ings", "ing", "ments", "ment", "ed", "es", "s", "ly"]) {
+    if (t.length > suffix.length + 3 && t.endsWith(suffix)) {
+      t = t.slice(0, -suffix.length);
+      break;
+    }
   }
-  return token;
+  if (t.length > 4 && t.endsWith("e")) t = t.slice(0, -1);
+  if (t.length > 5 && t.endsWith("at")) t = t.slice(0, -2);
+  return t;
 }
 
-export type Scored = { chunk: Chunk; score: number };
+export type Scored = { chunk: Chunk; score: number; coverage: number };
 
 /** BM25 over chunks. Runs fully offline, no model and no API key. */
 export function rankChunks(query: string, chunks: Chunk[], k1 = 1.2, b = 0.75): Scored[] {
@@ -39,13 +46,15 @@ export function rankChunks(query: string, chunks: Chunk[], k1 = 1.2, b = 0.75): 
       const tf = new Map<string, number>();
       for (const t of docs[i]) tf.set(t, (tf.get(t) ?? 0) + 1);
       let score = 0;
+      let matched = 0;
       for (const term of q) {
         const f = tf.get(term) ?? 0;
         if (f === 0) continue;
+        matched += 1;
         const idf = Math.log(1 + (n - (df.get(term) ?? 0) + 0.5) / ((df.get(term) ?? 0) + 0.5));
         score += (idf * (f * (k1 + 1))) / (f + k1 * (1 - b + (b * docs[i].length) / avgLen));
       }
-      return { chunk, score };
+      return { chunk, score, coverage: matched / q.length };
     })
     .filter((s) => s.score > 0)
     .sort((a, b2) => b2.score - a.score || a.chunk.docId.localeCompare(b2.chunk.docId) || a.chunk.index - b2.chunk.index);
@@ -59,12 +68,21 @@ export function splitSentences(text: string): string[] {
     .filter(Boolean);
 }
 
-/** The sentence in a chunk that shares the most query terms. */
+/**
+ * The sentence in a chunk that shares the most query terms. Clause numbers and
+ * short headings ("4. Termination for convenience.") are skipped unless they
+ * are all there is, so the quote carries the actual rule.
+ */
 export function bestSentence(query: string, text: string): string {
   const q = new Set(tokenize(query));
+  const sentences = splitSentences(text)
+    .map((s) => s.replace(/^\(?\d+(\.\d+)*[.)]\s*/, "").trim())
+    .filter(Boolean);
+  const substantive = sentences.filter((s) => s.split(/\s+/).length >= 6);
+  const pool = substantive.length > 0 ? substantive : sentences;
   let best = "";
   let bestScore = -1;
-  for (const s of splitSentences(text)) {
+  for (const s of pool) {
     const score = tokenize(s).filter((t) => q.has(t)).length;
     if (score > bestScore) {
       best = s;

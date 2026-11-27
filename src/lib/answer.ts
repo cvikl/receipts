@@ -37,7 +37,11 @@ export function answerOffline(question: string, docs: SourceDocument[], maxSourc
     };
   }
   const top = ranked[0].score;
-  const picked = ranked.filter((r) => r.score >= top * 0.35).slice(0, maxSources);
+  // Keep the best passage, plus others that are nearly as relevant and cover
+  // most of the question's terms. Fewer, stronger citations beat many weak ones.
+  const picked = ranked
+    .filter((r, i) => i === 0 || (r.score >= top * 0.5 && r.coverage >= 0.6))
+    .slice(0, maxSources);
   const citations: Citation[] = picked.map((p, i) => ({ n: i + 1, docId: p.chunk.docId, chunkIndex: p.chunk.index }));
   const lines = picked.map((p, i) => {
     const s = bestSentence(question, p.chunk.text).replace(/[.;:,]?$/, "");
