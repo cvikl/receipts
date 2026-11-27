@@ -1,0 +1,21 @@
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+provenance_registry = "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb"
+
+[programs.devnet]
+provenance_registry = "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb"
+
+[provider]
+# DEVNET ONLY. Throwaway keypair inside this project, gitignored.
+cluster = "localnet"
+wallet = ".devnet/devnet-only-throwaway.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]

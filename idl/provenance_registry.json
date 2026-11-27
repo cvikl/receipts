@@ -1,0 +1,438 @@
+{
+  "address": "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb",
+  "metadata": {
+    "name": "provenance_registry",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Anchors Merkle roots of AI answer provenance receipts on Solana"
+  },
+  "instructions": [
+    {
+      "name": "anchor_receipt",
+      "docs": [
+        "Anchor a receipt: creates the PDA [\"receipt\", authority, root].",
+        "Fails if this authority already anchored the same root."
+      ],
+      "discriminator": [
+        136,
+        22,
+        95,
+        34,
+        144,
+        40,
+        8,
+        215
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "args.root"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "AnchorReceiptArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoke_receipt",
+      "docs": [
+        "Mark a receipt as revoked (for example after a source was found to be",
+        "wrong). The record stays on chain; only the flag and time change."
+      ],
+      "discriminator": [
+        245,
+        11,
+        73,
+        75,
+        81,
+        145,
+        168,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "receipt"
+          ]
+        },
+        {
+          "name": "receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  99,
+                  101,
+                  105,
+                  112,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "receipt.authority",
+                "account": "Receipt"
+              },
+              {
+                "kind": "account",
+                "path": "receipt.root",
+                "account": "Receipt"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Receipt",
+      "discriminator": [
+        39,
+        154,
+        73,
+        106,
+        80,
+        102,
+        145,
+        153
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ReceiptAnchored",
+      "discriminator": [
+        72,
+        237,
+        204,
+        175,
+        136,
+        188,
+        9,
+        203
+      ]
+    },
+    {
+      "name": "ReceiptRevoked",
+      "discriminator": [
+        214,
+        42,
+        99,
+        112,
+        27,
+        3,
+        41,
+        134
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidModelId",
+      "msg": "Model id is empty or longer than 64 bytes"
+    },
+    {
+      "code": 6001,
+      "name": "EmptyReceipt",
+      "msg": "A receipt must commit to at least one leaf"
+    },
+    {
+      "code": 6002,
+      "name": "ZeroRoot",
+      "msg": "Root must not be all zeros"
+    },
+    {
+      "code": 6003,
+      "name": "Unauthorized",
+      "msg": "Only the receipt authority can revoke it"
+    },
+    {
+      "code": 6004,
+      "name": "AlreadyRevoked",
+      "msg": "Receipt is already revoked"
+    }
+  ],
+  "types": [
+    {
+      "name": "AnchorReceiptArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "answer_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "question_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "model_id",
+            "type": "string"
+          },
+          {
+            "name": "leaf_count",
+            "type": "u16"
+          },
+          {
+            "name": "source_count",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Receipt",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "docs": [
+              "Format version of the receipt."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "authority",
+            "docs": [
+              "Publisher who signed the anchoring transaction."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "root",
+            "docs": [
+              "Merkle root over question, answer, metadata and every cited source chunk."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "answer_hash",
+            "docs": [
+              "SHA-256 of the answer text (also inside the tree; stored for quick checks)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "question_hash",
+            "docs": [
+              "SHA-256 of the question text."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "model_id",
+            "docs": [
+              "Model that produced the answer, for example the id a provider gives its model."
+            ],
+            "type": "string"
+          },
+          {
+            "name": "leaf_count",
+            "docs": [
+              "Number of leaves in the Merkle tree."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "source_count",
+            "docs": [
+              "Number of cited source chunks."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "anchored_at",
+            "docs": [
+              "Cluster time when the receipt was anchored."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "slot",
+            "docs": [
+              "Slot when the receipt was anchored."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "revoked_at",
+            "docs": [
+              "0 if valid, otherwise the cluster time of revocation."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReceiptAnchored",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "receipt",
+            "type": "pubkey"
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "answer_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "leaf_count",
+            "type": "u16"
+          },
+          {
+            "name": "source_count",
+            "type": "u16"
+          },
+          {
+            "name": "anchored_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReceiptRevoked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "receipt",
+            "type": "pubkey"
+          },
+          {
+            "name": "revoked_at",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "RECEIPT_SEED",
+      "type": "bytes",
+      "value": "[114, 101, 99, 101, 105, 112, 116]"
+    },
+    {
+      "name": "RECEIPT_VERSION",
+      "docs": [
+        "Receipt format version written by this program."
+      ],
+      "type": "u8",
+      "value": "1"
+    }
+  ]
+}

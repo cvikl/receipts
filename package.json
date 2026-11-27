@@ -1,0 +1,38 @@
+{
+  "name": "provenance-receipts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Provenance receipts for AI answers, anchored on Solana",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "program:build": "anchor build",
+    "program:test": "anchor build && cargo test -p provenance_registry",
+    "localnet": "solana-test-validator --reset --ledger .localnet --bpf-program 7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb target/deploy/provenance_registry.so",
+    "devnet:fund-info": "tsx scripts/wallet-info.ts",
+    "devnet:deploy": "solana program deploy target/deploy/provenance_registry.so --program-id target/deploy/provenance_registry-keypair.json -k .devnet/devnet-only-throwaway.json -u devnet",
+    "demo:anchor": "tsx scripts/demo-anchor.ts",
+    "demo:verify": "tsx scripts/verify-receipt.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
+    "@noble/hashes": "2.4.0",
+    "@solana/web3.js": "1.98.4",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
