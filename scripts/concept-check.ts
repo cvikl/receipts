@@ -99,8 +99,12 @@ add("W3", "the report root is on the explorer", Boolean(report.anchor?.explorerT
 const mcp = async (body: unknown) => post("/api/mcp", body) as Promise<Record<string, any>>;
 const tools = (await mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" })).result?.tools || [];
 add("6a", "exactly one MCP tool, named check_claims", tools.length === 1 && tools[0].name === "check_claims", tools.map((x: { name: string }) => x.name).join(","));
-const call = (await mcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "check_claims", arguments: { mint: CLEAN.mint } } })).result;
-add("6b", "check_claims takes a mint and returns the report as JSON", Boolean(call?.structuredContent?.claims?.length) && call.structuredContent.token?.mint === CLEAN.mint, call?.structuredContent?.summary);
+const TEST_MINT = "GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH";
+const call = (await mcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "check_claims", arguments: { mint: TEST_MINT } } })).result;
+add("6b", "check_claims takes a mint alone and returns the report as JSON (test token: 3 contradicted, flagged as a test)", call?.structuredContent?.token?.mint === TEST_MINT && call.structuredContent.claims?.length === 3 && call.structuredContent.any_contradicted === true && call.structuredContent.test_token === true, call?.structuredContent?.summary);
+add("6b.link", "the report link in the agent's answer opens", /^https:\/\/receipts\.vantapointlabs\.com\/r\/[a-f0-9]{16}$/.test(call?.structuredContent?.report_url || "") && (await fetch(call.structuredContent.report_url, { signal: AbortSignal.timeout(30_000) })).status === 200, call?.structuredContent?.report_url);
+const real = (await mcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "check_claims", arguments: { mint: CLEAN.mint, url: CLEAN.url } } })).result;
+add("6b.real", "check_claims on the real token returns its rows", real?.structuredContent?.token?.mint === CLEAN.mint && real.structuredContent.claims?.length > 0, real?.structuredContent?.summary);
 add("6c", "recorded clip of an agent calling check_claims and declining to buy (W4)", "manual", "real transcripts in submission/agent-clip/; the film shows them");
 add("6d", "x402 at one cent", "manual", "only if 1 to 5 are done; not built");
 add("7", "Supabase caches reports by mint", status.cache === "supabase", `now: ${status.cache || "box disk"}`);
