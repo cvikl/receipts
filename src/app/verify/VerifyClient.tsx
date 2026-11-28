@@ -9,6 +9,7 @@ import { MerkleTree } from "@/components/MerkleTree";
 import { loadLast, short } from "@/lib/client/storage";
 import type { SourceDocument } from "@/lib/documents";
 import { chunkDocument } from "@/lib/documents";
+import { EXAMPLE_RECEIPTS, exampleById } from "@/lib/examples";
 import type { Receipt } from "@/lib/receipt";
 import { SAMPLE_DOCUMENTS } from "@/lib/samples";
 import { checkOnChain, explorerAddress, explorerTx, rpcFor, type OnChainCheck } from "@/lib/solana";
@@ -55,6 +56,18 @@ export function VerifyClient() {
       setDocs(last.documents);
     }
     if (id) {
+      // The browser copy wins when it is the same receipt: a serverless host may not have the file any more.
+      if (last?.receipt?.root.startsWith(id)) {
+        setReceipt(last.receipt);
+        return;
+      }
+      const example = exampleById(id);
+      if (example) {
+        setOriginal(SAMPLE_DOCUMENTS);
+        setDocs(SAMPLE_DOCUMENTS);
+        setReceipt(example);
+        return;
+      }
       fetch(`/api/receipts/${id}`)
         .then((r) => r.json())
         .then((d: { receipt?: Receipt; error?: string }) => (d.receipt ? setReceipt(d.receipt) : setError(d.error ?? "receipt not found")))
@@ -95,6 +108,16 @@ export function VerifyClient() {
     } catch (err) {
       setError(`Could not read receipt: ${err instanceof Error ? err.message : String(err)}`);
     }
+  }
+
+  /** Example receipts were made over the untouched sample documents, so those are loaded with them. */
+  function loadExample(r: Receipt) {
+    setOriginal(SAMPLE_DOCUMENTS);
+    setDocs(SAMPLE_DOCUMENTS);
+    setActive(0);
+    setReceipt(r);
+    setOutcome(null);
+    setError(null);
   }
 
   const verdict = (() => {
@@ -162,6 +185,18 @@ export function VerifyClient() {
               />
             </label>
           </div>
+          {EXAMPLE_RECEIPTS.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <div className="label">Or open a receipt that is already anchored on devnet</div>
+              <div className="row" style={{ marginTop: 8 }}>
+                {EXAMPLE_RECEIPTS.map((r) => (
+                  <button key={r.root} className="btn ghost small" onClick={() => loadExample(r)} title={r.root}>
+                    {r.question.length > 60 ? `${r.question.slice(0, 57)}…` : r.question}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {error && <p className="error">{error}</p>}
         </section>
       )}

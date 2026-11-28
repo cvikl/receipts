@@ -4,6 +4,7 @@ export type Status = {
   chain: {
     cluster: string;
     rpcUrl: string;
+    signer?: boolean;
     authority?: string;
     balanceSol?: number;
     programDeployed?: boolean;
@@ -37,6 +38,12 @@ export function StatusPills({ status }: { status: Status | null }) {
         <span className={`dot ${chain.programDeployed ? "ok" : "warn"}`} />
         {chain.programDeployed ? "registry program live" : "program not deployed, memo fallback"}
       </span>
+      {!chain.authority && !chain.error && (
+        <span className="pill" title="Set SOLANA_DEVNET_SECRET_KEY on the server to anchor from here">
+          <span className="dot warn" />
+          no server key: anchor with your wallet, or verify the examples
+        </span>
+      )}
       {chain.authority && (
         <span className="pill" title={chain.authority}>
           <span className={`dot ${funded ? "ok" : "warn"}`} />

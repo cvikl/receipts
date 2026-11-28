@@ -6,6 +6,7 @@ next-env.d.ts
 *.tsbuildinfo
 .env
 .env.local
+.env*.local
 
 # Anchor / Rust
 .anchor
@@ -21,3 +22,7 @@ test-ledger
 # local data
 data/receipts/*.json
 .DS_Store
+
+# hackathon concept note, not part of the code
+concept/
+

@@ -163,6 +163,8 @@ export default function AskPage() {
 
   const anchor = receipt?.anchor;
   const cluster = anchor?.cluster ?? "devnet";
+  // Until the status call returns, assume the server can anchor; the route answers 503 if it cannot.
+  const serverCanAnchor = status ? Boolean(status.chain.authority) : true;
 
   return (
     <main>
@@ -351,13 +353,20 @@ export default function AskPage() {
 
               {!anchor && (
                 <div className="row" style={{ marginTop: 16 }}>
-                  <button className="btn accent" onClick={anchorWithServerKey} disabled={busy !== null}>
-                    {busy === "anchor" ? "Anchoring…" : `Anchor on Solana ${status?.chain.cluster ?? "devnet"}`}
-                  </button>
-                  {hasWallet && (
-                    <button className="btn ghost" onClick={anchorWithWallet} disabled={busy !== null}>
-                      Anchor with my wallet
+                  {serverCanAnchor && (
+                    <button className="btn accent" onClick={anchorWithServerKey} disabled={busy !== null}>
+                      {busy === "anchor" ? "Anchoring…" : `Anchor on Solana ${status?.chain.cluster ?? "devnet"}`}
                     </button>
+                  )}
+                  {hasWallet && (
+                    <button className={serverCanAnchor ? "btn ghost" : "btn accent"} onClick={anchorWithWallet} disabled={busy !== null}>
+                      {busy === "anchor" && !serverCanAnchor ? "Anchoring…" : "Anchor with my wallet"}
+                    </button>
+                  )}
+                  {!serverCanAnchor && !hasWallet && (
+                    <span className="muted small">
+                      This server has no devnet key. Open the <Link href="/verify">verifier</Link> to check a receipt that is already on chain.
+                    </span>
                   )}
                   <span className="spacer" />
                   <button className="btn ghost small" onClick={() => download(`receipt-${receipt.root.slice(0, 12)}.json`, receipt)}>

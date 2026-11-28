@@ -14,8 +14,16 @@ import {
   type Cluster,
 } from "../solana";
 
-/** DEVNET ONLY. The demo signs with a throwaway keypair stored in .devnet/ (gitignored). */
+/** DEVNET ONLY. Locally the demo signs with a throwaway keypair stored in .devnet/ (gitignored). */
 export const DEFAULT_KEYPAIR = ".devnet/devnet-only-throwaway.json";
+/**
+ * DEVNET ONLY. On a host without the keypair file (a container), the same throwaway
+ * key is read from this environment variable. Its value is the content of the
+ * keypair file: a JSON array of 64 numbers. Never put a key with real funds here.
+ */
+export const KEY_ENV = "SOLANA_DEVNET_SECRET_KEY";
+
+export class SignerMissing extends Error {}
 
 export function chainConfig(): { cluster: Cluster; rpcUrl: string; keypairPath: string } {
   const cluster = (process.env.SOLANA_CLUSTER as Cluster) || "devnet";
@@ -26,17 +34,36 @@ export function chainConfig(): { cluster: Cluster; rpcUrl: string; keypairPath: 
   return { cluster, rpcUrl, keypairPath };
 }
 
-export function loadKeypair(file: string): Keypair {
-  if (!existsSync(file)) {
-    throw new Error(`Devnet keypair not found at ${file}. Create one with: solana-keygen new -o ${DEFAULT_KEYPAIR}`);
+function parseSecret(raw: string, where: string): Keypair {
+  let numbers: unknown;
+  try {
+    numbers = JSON.parse(raw);
+  } catch {
+    throw new Error(`${where} is not valid JSON. It must be the keypair file content: a JSON array of 64 numbers.`);
   }
-  const secret = Uint8Array.from(JSON.parse(readFileSync(file, "utf8")) as number[]);
-  return Keypair.fromSecretKey(secret);
+  if (!Array.isArray(numbers) || numbers.length !== 64 || numbers.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+    throw new Error(`${where} must be a JSON array of 64 numbers between 0 and 255.`);
+  }
+  return Keypair.fromSecretKey(Uint8Array.from(numbers as number[]));
+}
+
+/** The signer comes from the environment variable when it is set, otherwise from the keypair file. */
+export function loadKeypair(file: string): Keypair {
+  const fromEnv = process.env[KEY_ENV]?.trim();
+  if (fromEnv) return parseSecret(fromEnv, KEY_ENV);
+  if (!existsSync(file)) {
+    throw new SignerMissing(
+      `No devnet signer on this server. Set ${KEY_ENV}, or create a key file with: solana-keygen new -o ${DEFAULT_KEYPAIR}`,
+    );
+  }
+  return parseSecret(readFileSync(file, "utf8"), file);
 }
 
 export type ChainStatus = {
   cluster: Cluster;
   rpcUrl: string;
+  /** False when the server has no devnet key: it can answer and verify, but not anchor. */
+  signer: boolean;
   authority?: string;
   balanceSol?: number;
   programDeployed?: boolean;
@@ -46,22 +73,28 @@ export type ChainStatus = {
 
 export async function chainStatus(): Promise<ChainStatus> {
   const { cluster, rpcUrl, keypairPath } = chainConfig();
-  const base: ChainStatus = { cluster, rpcUrl, programId: PROGRAM_ID.toBase58() };
+  const base: ChainStatus = { cluster, rpcUrl, signer: false, programId: PROGRAM_ID.toBase58() };
+  let kp: Keypair | null = null;
   try {
-    const kp = loadKeypair(keypairPath);
+    kp = loadKeypair(keypairPath);
+  } catch (err) {
+    if (!(err instanceof SignerMissing)) return { ...base, error: err instanceof Error ? err.message : String(err) };
+  }
+  try {
     const connection = new Connection(rpcUrl, "confirmed");
     const [balance, program] = await Promise.all([
-      connection.getBalance(kp.publicKey),
+      kp ? connection.getBalance(kp.publicKey) : Promise.resolve(undefined),
       connection.getAccountInfo(PROGRAM_ID),
     ]);
     return {
       ...base,
-      authority: kp.publicKey.toBase58(),
-      balanceSol: balance / LAMPORTS_PER_SOL,
+      signer: Boolean(kp),
+      authority: kp?.publicKey.toBase58(),
+      balanceSol: balance === undefined ? undefined : balance / LAMPORTS_PER_SOL,
       programDeployed: Boolean(program?.executable),
     };
   } catch (err) {
-    return { ...base, error: err instanceof Error ? err.message : String(err) };
+    return { ...base, signer: Boolean(kp), authority: kp?.publicKey.toBase58(), error: err instanceof Error ? err.message : String(err) };
   }
 }
 
