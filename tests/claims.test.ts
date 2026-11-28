@@ -86,6 +86,32 @@ describe("model spotter: the model never writes the quote", () => {
     expect(pointersFromModel(SITE, [{ claim_type: "zero_tax", first_words: "0% tax on", last_words: "words that are absent" }])).toEqual([]);
   });
 
+  it("the model's spot becomes the whole sentence, and reported speech or plans are dropped", () => {
+    const text = "Welcome. Pump.fun says token metadata is immutable once created and that the contract is renounced. Our mint authority is revoked for good. We will lock the metadata soon.";
+    const rows = [
+      { claim_type: "metadata_locked", first_words: "Pump.fun says token", last_words: "created and that" },
+      { claim_type: "mint_renounced", first_words: "mint authority is", last_words: "is revoked" },
+      { claim_type: "freeze_revoked", first_words: "We will lock", last_words: "metadata soon." },
+    ];
+    const out = pointersFromModel(text, rows);
+    expect(out).toHaveLength(1);
+    expect(text.slice(out[0].start, out[0].end)).toBe("Our mint authority is revoked for good.");
+  });
+
+  it("a label and its value on separate lines are quoted together, and figures come from the page", () => {
+    const text = "Tokenomics\nTotal Supply\n989,676,807\nContract\nRenounced\nTax\n0%";
+    const out = pointersFromModel(text, [
+      { claim_type: "total_supply", value: "5 trillion", first_words: "Total Supply", last_words: "989,676,807" },
+      { claim_type: "mint_renounced", first_words: "Contract", last_words: "Renounced" },
+    ]);
+    expect(text.slice(out[0].start, out[0].end)).toBe("Total Supply\n989,676,807");
+    expect(out[0].value).toBe("989,676,807"); // read from the quote, not the model's "5 trillion"
+    expect(text.slice(out[1].start, out[1].end)).toBe("Contract\nRenounced");
+    expect(out[1].value).toBe("all");
+    // A supply claim whose quoted text has no figure is dropped.
+    expect(pointersFromModel(text, [{ claim_type: "total_supply", value: "1 billion", first_words: "Tokenomics", last_words: "Tokenomics" }])).toEqual([]);
+  });
+
   it("drops claim types outside the fixed list and repeated types", () => {
     const rows = [
       { claim_type: "lp_burned", first_words: "MoonPup is the", last_words: "dog on Solana." },

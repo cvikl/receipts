@@ -70,6 +70,22 @@ const NEGATED = /\b(?:not|isn[’']t|aren[’']t|hasn[’']t|haven[’']t|never\
 // A sentence that reports what someone else says ("pump.fun says ...") is not this project's promise.
 const REPORTED = /\b(?:says|said|states|stated|according\s+to|claims?\s+that|reportedly)\b/i;
 
+/** The supply figure written in a piece of page text, or undefined. Read by code, never supplied by a model. */
+export function supplyFigure(quote: string): string | undefined {
+  const m = quote.match(new RegExp(BIG, "i"));
+  return m ? `${m[1] || m[3]} ${m[2] || ""}`.trim() : undefined;
+}
+
+/** True when the text speaks of all authorities, the contract or ownership being renounced. */
+export function allAuthorities(quote: string): boolean {
+  return /\b(?:all\s+authorit|contract|ownership|authorities)/i.test(quote) && /\b(?:renounced|revoked)\b/i.test(quote);
+}
+
+/** True for a sentence that states something as this project's own present fact. */
+export function isOwnPresentClaim(sentence: string): boolean {
+  return !sentence.trim().endsWith("?") && !NOT_NOW.test(sentence) && !NEGATED.test(sentence) && !REPORTED.test(sentence);
+}
+
 const MAX_QUOTE = 280;
 
 /**
