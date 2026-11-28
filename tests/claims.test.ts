@@ -41,6 +41,12 @@ describe("pattern spotter", () => {
     expect(spotWithPatterns("Total Supply 420690000000")[0].value).toBe("420690000000");
   });
 
+  it("a dot inside a word does not cut the sentence", () => {
+    const text = "Launched on pump.fun, where token metadata is immutable once created. Version 2.0 is live.";
+    const [c] = cut(page(text), spotWithPatterns(text), "patterns");
+    expect(c.quote).toBe("Launched on pump.fun, where token metadata is immutable once created.");
+  });
+
   it("skips questions, plans and negations", () => {
     expect(spotWithPatterns("Is the mint renounced?")).toEqual([]);
     expect(spotWithPatterns("We will burn the mint authority soon.")).toEqual([]);

@@ -69,22 +69,27 @@ const NEGATED = /\b(?:not|isn[’']t|aren[’']t|hasn[’']t|haven[’']t|never\
 
 const MAX_QUOTE = 280;
 
-/** Splits text into sentence-like segments, keeping their offsets. */
+/**
+ * Splits text into sentence-like segments, keeping their offsets. A sentence ends at a line
+ * break, or at . ! ? followed by a space. A dot inside a word ("pump.fun", "v2.0") does not end it.
+ */
 export function segments(text: string): { start: number; end: number }[] {
   const out: { start: number; end: number }[] = [];
-  const re = /[^\n.!?]+(?:[.!?]+(?=\s|$)|\n|$)|[.!?]+/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    if (m[0].length === 0) {
-      re.lastIndex++;
-      continue;
-    }
-    let start = m.index;
-    let end = m.index + m[0].length;
+  let from = 0;
+  const push = (to: number) => {
+    let start = from;
+    let end = to;
     while (start < end && /\s/.test(text[start])) start++;
     while (end > start && /\s/.test(text[end - 1])) end--;
     if (end - start >= 4) out.push({ start, end });
+    from = to;
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "\n") push(i + 1);
+    else if ((ch === "." || ch === "!" || ch === "?") && (i + 1 === text.length || /\s/.test(text[i + 1]))) push(i + 1);
   }
+  push(text.length);
   return out;
 }
 
