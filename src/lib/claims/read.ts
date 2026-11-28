@@ -44,6 +44,15 @@ export function markdownToText(md: string): string {
     .slice(0, MAX_CHARS);
 }
 
+const NAMED: Record<string, string> = { mdash: "\u2014", ndash: "\u2013", hellip: "\u2026", lsquo: "\u2018", ldquo: "\u201C", rdquo: "\u201D", bull: "\u2022", middot: "\u00B7", copy: "\u00A9", reg: "\u00AE", trade: "\u2122", euro: "\u20AC", pound: "\u00A3" };
+function codePoint(n: number): string {
+  try {
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : " ";
+  } catch {
+    return " ";
+  }
+}
+
 export function htmlToText(html: string): { title: string; text: string; links: string[] } {
   const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "").replace(/\s+/g, " ").trim();
   const links = [...html.matchAll(/href\s*=\s*["']([^"'#]+)["']/gi)].map((m) => m[1]);
@@ -60,7 +69,9 @@ export function htmlToText(html: string): { title: string; text: string; links: 
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;|&apos;|&rsquo;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) => codePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => codePoint(parseInt(n, 16)))
+    .replace(/&(mdash|ndash|hellip|lsquo|ldquo|rdquo|bull|middot|copy|reg|trade|euro|pound);/g, (_, n: string) => NAMED[n] || " ")
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n+/g, "\n\n")
     .trim();

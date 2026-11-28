@@ -136,6 +136,10 @@ describe("reading pages", () => {
     expect(text).toBe("Welcome.");
   });
 
+  it("character references are decoded to what a visitor sees", () => {
+    expect(htmlToText("<p>&#x2705; 0% BUY &#8226; 0% SELL TAX &mdash; forever</p>").text).toBe("\u2705 0% BUY \u2022 0% SELL TAX \u2014 forever");
+  });
+
   it("html is reduced to its visible text", () => {
     const { text, title } = htmlToText("<html><head><title>MoonPup</title><style>.a{}</style></head><body><script>var a=1</script><h1>Mint&nbsp;renounced</h1><p>0% tax &amp; no fees</p></body></html>");
     expect(title).toBe("MoonPup");
