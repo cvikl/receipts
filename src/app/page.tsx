@@ -79,6 +79,25 @@ const IDLE = STEPS.length;
 const tamperedKinds = bench.byKind.filter((k) => k.group === "tampered");
 const harmlessKinds = bench.byKind.filter((k) => k.group === "harmless");
 
+/** Solana's logomark, used where the page reads from or writes to Solana. */
+function SolanaMark({ id }: { id: string }) {
+  return (
+    <svg className="sol-mark" viewBox="0 0 397.7 311.7" role="img" aria-label="Solana">
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="360.9" y1="-37.5" x2="141.2" y2="383.3">
+          <stop offset="0" stopColor="#00FFA3" />
+          <stop offset="1" stopColor="#DC1FFF" />
+        </linearGradient>
+      </defs>
+      <g fill={`url(#${id})`}>
+        <path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1l62.7-62.7z" />
+        <path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" />
+        <path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1l-62.7-62.7z" />
+      </g>
+    </svg>
+  );
+}
+
 type Live = { left: string; right: string; at: string } | { error: string } | null;
 
 export default function Home() {
@@ -135,6 +154,7 @@ export default function Home() {
       <div className="notice">
         <span className="tagpill">Dev3pack</span>
         <a href={run.explorer.program} target="_blank" rel="noreferrer">
+          <SolanaMark id="sol-a" />
           The program on Solana
           <svg viewBox="0 0 16 16" aria-hidden>
             <path d="m6 3.5 4.5 4.5L6 12.5" />
@@ -193,8 +213,8 @@ export default function Home() {
                   <dd className="mono">{grouped(run.clean.slot)}</dd>
                 </div>
                 <div>
-                  <dt>Publisher</dt>
-                  <dd className="mono">{cut(anchor.authority, 6)}</dd>
+                  <dt>Answerer</dt>
+                  <dd className="mono">{receipt.model}</dd>
                 </div>
                 <div>
                   <dt>Transaction</dt>
@@ -205,7 +225,10 @@ export default function Home() {
                   </dd>
                 </div>
               </dl>
-              <span className={`stamp${playing && step === 2 ? " press" : ""}`}>On Solana devnet</span>
+              <span className={`stamp${playing && step === 2 ? " press" : ""}`}>
+                <SolanaMark id="sol-b" />
+                On Solana devnet
+              </span>
             </header>
 
             <div className="qa">
@@ -442,7 +465,10 @@ pub receipt: Account<'info, Receipt>,`}
 
       <section className="frame sec" aria-label="Built on Solana">
         <header className="sec-head">
-          <h2>What Solana does here</h2>
+          <h2>
+            <SolanaMark id="sol-c" />
+            What Solana does here
+          </h2>
         </header>
         <dl className="spec">
           <div>
@@ -497,6 +523,10 @@ pub receipt: Account<'info, Receipt>,`}
             <div>
               <dt>Does not prove</dt>
               <dd>That the answer is right, or that the model used them.</dd>
+            </div>
+            <div>
+              <dt>Demo answers</dt>
+              <dd>A fixed extractive answerer, so anyone can rerun it without a key. A language model plugs in the same way.</dd>
             </div>
             <div>
               <dt>Build</dt>

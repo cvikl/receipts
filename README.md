@@ -1,8 +1,8 @@
 # Provenance Receipts
 
-Every AI answer gets a receipt on Solana that proves which passages it was drawn from, so a lawyer or auditor can check it later.
+Every AI answer gets a receipt on Solana that proves which passages it cited, so a lawyer or auditor can check it later.
 
-Built during the Dev3pack Global Hackathon (27 to 29 November 2026).
+Built during the Dev3pack Global Hackathon (27 to 29 November 2026). All code in this repository was written during the hackathon; before it there was a written concept only.
 
 - Live demo: https://receipts.vantapointlabs.com
 - Program on Solana devnet: [`7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb`](https://explorer.solana.com/address/7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb?cluster=devnet)

@@ -105,8 +105,12 @@ mark { background: var(--mark); color: inherit; border-radius: 5px; padding: 0 1
 .tagpill { background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.2; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 .notice a { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); font-weight: 500; text-decoration: none; }
 .notice a:hover { color: var(--violet); }
-.notice svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s var(--ease); }
-.notice a:hover svg { transform: translateX(2px); }
+.sol-mark { display: inline-block; width: 1.05em; height: 0.82em; flex: none; vertical-align: -0.04em; }
+.notice .sol-mark { width: 15px; height: 12px; margin-right: 6px; }
+.stamp .sol-mark { width: 13px; height: 10px; margin-right: 7px; vertical-align: -1px; }
+.sec h2 .sol-mark { width: 0.72em; height: 0.56em; margin-right: 0.3em; vertical-align: 0.04em; }
+.notice svg:not(.sol-mark) { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s var(--ease); }
+.notice a:hover svg:not(.sol-mark) { transform: translateX(2px); }
 
 .intro { border-top: 1px solid var(--rule); border-radius: 32px 32px 0 0; padding-block: clamp(28px, 3.6vw, 44px) clamp(24px, 3vw, 36px); text-align: center; }
 .intro h1 {
