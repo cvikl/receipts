@@ -12,7 +12,7 @@ import type { Report } from "../src/lib/report/types";
 
 const SITE = (process.argv[2] || "https://receipts.vantapointlabs.com").replace(/\/$/, "");
 // A real mainnet token whose own site states several promises (clean case), and one with no promise on its site.
-const CLEAN = { mint: "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh", url: "https://seal.army/" };
+const CLEAN = { mint: "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump", url: "https://pinothedino.com/" };
 const QUIET = { mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" };
 
 type Line = { id: string; what: string; status: "PASS" | "FAIL" | "MANUAL"; note: string };
@@ -25,7 +25,10 @@ const visible = (html: string) => htmlToText(html.replace(/<blockquote[\s\S]*?<\
 const status = (await (await get("/api/status")).json()) as Record<string, string>;
 const homeHtml = await (await get("/")).text();
 const home = visible(homeHtml);
-const report = (await post("/api/check", { input: `${CLEAN.mint} ${CLEAN.url}` })) as Report;
+const report = (await post("/api/check", { input: CLEAN.url })) as Report;
+const moonpup = (await post("/api/check", { input: `${SITE.replace("http://localhost:3217", "https://receipts.vantapointlabs.com")}/demo/moonpup` })) as Report;
+const harbor = (await post("/api/check", { input: `${SITE.replace("http://localhost:3217", "https://receipts.vantapointlabs.com")}/demo/harbor` })) as Report;
+const testRow = (r: Report, type: string) => (r.claims || []).find((c) => c.type === type);
 const quiet = (await post("/api/check", { mint: QUIET.mint })) as Report;
 const labels = Object.values(RESULT_LABEL);
 
@@ -35,13 +38,16 @@ add("REMOVE", "GDPR demo, BM25 answerer, 1,101 benchmark, lawyers and auditors w
 // 1 chain checkers
 const byType = Object.fromEntries((report.claims || []).map((c) => [c.type, c]));
 const rowOk = (c?: Report["claims"][0]) => Boolean(c && c.account && c.rawValue && c.slot > 0 && labels.includes(c.resultLabel));
-add("1", "real token read from mainnet", report.cluster === "mainnet" && Boolean(report.token), `cluster ${report.cluster}, rpc ${status.mainnetRpc}`);
+add("1", "real token read from mainnet, found from the link alone", report.cluster === "mainnet" && report.token?.mint === CLEAN.mint && report.pageNamesToken === true, `cluster ${report.cluster}, rpc ${status.mainnetRpc}`);
 add("1.helius", "mainnet reads go through Helius", status.mainnetRpc === "helius", `now: ${status.mainnetRpc}`);
-add("1a", "mint authority check returns result, account, raw value, slot", rowOk(byType.mint_renounced) && /mintAuthority/.test(byType.mint_renounced.rawValue), byType.mint_renounced?.rawValue);
-add("1b", "freeze authority check returns result, account, raw value, slot", rowOk(byType.freeze_revoked) && /freezeAuthority/.test(byType.freeze_revoked.rawValue), byType.freeze_revoked?.rawValue);
-add("1c", "transfer fee check reads the Token-2022 fee", rowOk(byType.zero_tax) && /TransferFee|transferFee|SPL Token/.test(byType.zero_tax.rawValue), byType.zero_tax?.rawValue);
-add("1d", "backdoors check (permanent delegate, transfer hook, default frozen)", "manual", "covered by tests on PYUSD's real account (npm test); no live site in the probe states this promise");
-add("1e", "upgrade authority check (ProgramData)", "manual", "covered by tests on Jupiter and Squads real accounts (npm test)");
+add("1a", "mint authority check returns result, account, raw value, slot (real token)", rowOk(byType.mint_renounced) && /mintAuthority/.test(byType.mint_renounced.rawValue), byType.mint_renounced?.rawValue);
+add("1a.contra", "a kept mint authority contradicts \"mint revoked\" (test token on devnet)", testRow(moonpup, "mint_renounced")?.result === "contradicted", testRow(moonpup, "mint_renounced")?.rawValue);
+add("1b", "freeze authority check", "manual", "covered by tests (npm test) and by the Clearwater test page; the real token's site does not state it");
+add("1c", "transfer fee check: a 5% Token-2022 fee contradicts \"0% tax\" (test token on devnet)", testRow(moonpup, "zero_tax")?.result === "contradicted" && /transferFeeBasisPoints: 500/.test(testRow(moonpup, "zero_tax")!.rawValue), testRow(moonpup, "zero_tax")?.rawValue);
+add("1c.real", "transfer fee check on the real token", rowOk(byType.zero_tax), byType.zero_tax?.rawValue);
+add("1d", "backdoors check: permanent delegate and default-frozen contradict \"no backdoors\" (test token on devnet)", testRow(harbor, "no_backdoors")?.result === "contradicted" && /permanentDelegate: [1-9A-HJ-NP-Za-km-z]{32,}/.test(testRow(harbor, "no_backdoors")!.rawValue), testRow(harbor, "no_backdoors")?.rawValue);
+add("1e", "upgrade authority check: an authority in ProgramData contradicts \"immutable\" (test token on devnet)", testRow(moonpup, "immutable_program")?.result === "contradicted" && /upgradeAuthority: [1-9A-HJ-NP-Za-km-z]{32,}/.test(testRow(moonpup, "immutable_program")!.rawValue), testRow(moonpup, "immutable_program")?.rawValue);
+add("LABEL", "test tokens are labelled as test tokens in the report", moonpup.testToken === true && moonpup.cluster === "devnet");
 
 // 2 claim extraction
 add("2a", "Firecrawl reads the site and docs", status.reader === "firecrawl" && report.sources.some((s) => s.reader === "firecrawl"), `now: ${status.reader}`);
@@ -93,9 +99,9 @@ add("W3", "the report root is on the explorer", Boolean(report.anchor?.explorerT
 const mcp = async (body: unknown) => post("/api/mcp", body) as Promise<Record<string, any>>;
 const tools = (await mcp({ jsonrpc: "2.0", id: 1, method: "tools/list" })).result?.tools || [];
 add("6a", "exactly one MCP tool, named check_claims", tools.length === 1 && tools[0].name === "check_claims", tools.map((x: { name: string }) => x.name).join(","));
-const call = (await mcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "check_claims", arguments: { mint: CLEAN.mint, url: CLEAN.url } } })).result;
+const call = (await mcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "check_claims", arguments: { mint: CLEAN.mint } } })).result;
 add("6b", "check_claims takes a mint and returns the report as JSON", Boolean(call?.structuredContent?.claims?.length) && call.structuredContent.token?.mint === CLEAN.mint, call?.structuredContent?.summary);
-add("6c", "recorded clip of an agent calling check_claims and declining to buy (W4)", "manual", "file in submission/");
+add("6c", "recorded clip of an agent calling check_claims and declining to buy (W4)", "manual", "real transcripts in submission/agent-clip/; the film shows them");
 add("6d", "x402 at one cent", "manual", "only if 1 to 5 are done; not built");
 add("7", "Supabase caches reports by mint", status.cache === "supabase", `now: ${status.cache || "box disk"}`);
 add("W2", "one real hidden-fee case and one clean project for the demo", "manual", `clean: ${report.token?.symbol} (${report.counts.holds} hold). Hidden-fee case: see the examples on the home page`);

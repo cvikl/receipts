@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { Connection, Keypair, LAMPORTS_PER_SOL, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { Connection, Keypair, Transaction } from "@solana/web3.js";
 
 import { explorerUrl } from "../chain/rpc";
 import { anchorInstruction, DEVNET_RPC, PROGRAM_ID, recordAddress, type RecordArgs } from "../registry";
@@ -37,19 +37,57 @@ function withinBudget(perHour = 120): boolean {
   return sent.length < perHour;
 }
 
+let genesisChecked = false;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Runs one RPC call, waiting and trying again when the public node says "too many requests". */
+async function patient<T>(call: () => Promise<T>, tries = 5): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await call();
+    } catch (err) {
+      last = err;
+      if (!/429|Too Many Requests|too many requests/i.test(String(err))) throw err;
+      await sleep(1500 * (i + 1));
+    }
+  }
+  throw last;
+}
+
+export function devnetRpc(): string {
+  if (process.env.SOLANA_DEVNET_RPC_URL) return process.env.SOLANA_DEVNET_RPC_URL;
+  if (process.env.HELIUS_API_KEY) return `https://devnet.helius-rpc.com/?api-key=${process.env.HELIUS_API_KEY}`;
+  return DEVNET_RPC;
+}
+
 export async function anchorRoot(args: RecordArgs): Promise<{ anchor: ReportAnchor | null; note: string }> {
   const kp = signer();
   if (!kp) return { anchor: null, note: "This server has no devnet signer, so the report root was not written to Solana." };
   if (!withinBudget()) return { anchor: null, note: "The hourly limit of devnet writes was reached, so this report root was not written to Solana." };
-  const rpcUrl = process.env.SOLANA_DEVNET_RPC_URL || DEVNET_RPC;
-  const connection = new Connection(rpcUrl, "confirmed");
-  if ((await connection.getGenesisHash()) === MAINNET_GENESIS) throw new Error("refusing to write to mainnet");
-  const balance = await connection.getBalance(kp.publicKey);
-  if (balance < 0.01 * LAMPORTS_PER_SOL) return { anchor: null, note: "The devnet test wallet is empty, so the report root was not written to Solana." };
+  const connection = new Connection(devnetRpc(), { commitment: "confirmed", disableRetryOnRateLimit: true });
+  if (!genesisChecked) {
+    if ((await patient(() => connection.getGenesisHash())) === MAINNET_GENESIS) throw new Error("refusing to write to mainnet");
+    genesisChecked = true;
+  }
   const account = recordAddress(kp.publicKey, args.root);
-  const signature = await sendAndConfirmTransaction(connection, new Transaction().add(anchorInstruction(args, kp.publicKey)), [kp], { commitment: "confirmed" });
+  const latest = await patient(() => connection.getLatestBlockhash("confirmed"));
+  const tx = new Transaction({ feePayer: kp.publicKey, blockhash: latest.blockhash, lastValidBlockHeight: latest.lastValidBlockHeight }).add(anchorInstruction(args, kp.publicKey));
+  tx.sign(kp);
+  const signature = await patient(() => connection.sendRawTransaction(tx.serialize(), { preflightCommitment: "confirmed" }));
   sent.push(Date.now());
-  const status = await connection.getSignatureStatus(signature);
+  // Wait for the record to be confirmed: a few spaced look-ups, not a stream of them.
+  let slot: number | null = null;
+  for (let i = 0; i < 14; i++) {
+    await sleep(i === 0 ? 1200 : 2000);
+    const status = (await patient(() => connection.getSignatureStatuses([signature]))).value[0];
+    if (status?.err) throw new Error("the devnet transaction failed");
+    if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) {
+      slot = status.slot;
+      break;
+    }
+  }
+  if (slot === null) return { anchor: null, note: "The devnet transaction was sent but not confirmed in time, so this report is shown without its record." };
   return {
     anchor: {
       cluster: "devnet",
@@ -57,7 +95,7 @@ export async function anchorRoot(args: RecordArgs): Promise<{ anchor: ReportAnch
       publisher: kp.publicKey.toBase58(),
       account: account.toBase58(),
       signature,
-      slot: status.value?.slot ?? null,
+      slot,
       explorerTx: explorerUrl(signature, "devnet", "tx"),
       explorerAccount: explorerUrl(account.toBase58(), "devnet"),
     },
