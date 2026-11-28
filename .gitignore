@@ -26,3 +26,11 @@ data/receipts/*.json
 # hackathon concept note, not part of the code
 concept/
 
+
+# submission material (film source), not part of the code
+submission/
+
+# working notes, never part of the repository
+internal/
+/*.md
+!/README.md

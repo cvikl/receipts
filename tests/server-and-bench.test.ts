@@ -48,3 +48,26 @@ describe("receipt store", () => {
     expect(await loadReceipt("0000000000000000")).toBeNull();
   });
 });
+
+import committed from "../src/lib/bench-results.json";
+import { runBench } from "../src/lib/bench";
+
+describe("tamper benchmark", () => {
+  it("rejects every tampered copy, passes every harmless one, and matches the published numbers", () => {
+    const res = runBench();
+    expect(res.failures).toEqual([]);
+    expect(res.tampered.falsePasses).toBe(0);
+    expect(res.harmless.falseAlarms).toBe(0);
+    expect(res.tampered).toEqual(committed.tampered);
+    expect(res.harmless).toEqual(committed.harmless);
+    expect(res.proofs).toEqual(committed.proofs);
+  });
+
+  it("holds for other seeds", () => {
+    for (const seed of [1, 7, 4242]) {
+      const res = runBench(seed, 1);
+      expect(res.tampered.falsePasses).toBe(0);
+      expect(res.harmless.falseAlarms).toBe(0);
+    }
+  });
+});
