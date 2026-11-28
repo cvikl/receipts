@@ -1,17 +1,17 @@
 {
- "featured": "8afed57b11beec23",
+ "featured": "a591a6d89640c919",
  "reports": [
   {
-   "id": "8afed57b11beec23",
+   "id": "a591a6d89640c919",
    "version": 1,
-   "createdAt": "2026-11-28T23:10:25.299Z",
+   "createdAt": "2026-11-28T23:15:39.136Z",
    "input": {
     "url": "https://pinothedino.com/",
     "mint": null,
     "program": null
    },
    "cluster": "mainnet",
-   "slot": 475133439,
+   "slot": 475134953,
    "token": {
     "mint": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
     "name": "PINO",
@@ -52,13 +52,13 @@
      "account": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
-     "slot": 475133439
+     "slot": 475134953
     },
     {
      "id": "c2",
      "type": "mint_renounced",
      "label": "Mint renounced",
-     "quote": "LP Locked & Contract Renounced forever",
+     "quote": "$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.",
      "sourceUrl": "https://www.pinothedino.com/",
      "sourceKind": "website",
      "result": "holds",
@@ -69,13 +69,30 @@
      "account": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
-     "slot": 475133439
+     "slot": 475134953
     },
     {
      "id": "c3",
+     "type": "total_supply",
+     "label": "Total supply",
+     "quote": "$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.",
+     "sourceUrl": "https://www.pinothedino.com/",
+     "sourceKind": "website",
+     "result": "holds",
+     "resultLabel": "Holds",
+     "chainSays": "The supply on the mint account is 989,676,807.2701.",
+     "rawValue": "supply: 989676807270184, decimals: 6",
+     "reads": "Supply and decimals on the token's mint account",
+     "account": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
+     "accountLabel": "Mint account",
+     "explorerUrl": "https://solscan.io/account/7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
+     "slot": 475134953
+    },
+    {
+     "id": "c4",
      "type": "metadata_locked",
      "label": "Metadata locked",
-     "quote": "fun says token metadata is immutable once created and that the contract is renounced upon creation, which is why socials and metadata cannot simply be edited later.",
+     "quote": "Pump.fun says token metadata is immutable once created and that the contract is renounced upon creation, which is why socials and metadata cannot simply be edited later.",
      "sourceUrl": "https://www.pinothedino.com/what-is-pino/",
      "sourceKind": "docs",
      "result": "holds",
@@ -86,49 +103,54 @@
      "account": "5f5CLDqDUzvxpZ5xt9n9gXGkQcwXXxjNKSqreRftBYUK",
      "accountLabel": "Metadata account",
      "explorerUrl": "https://solscan.io/account/5f5CLDqDUzvxpZ5xt9n9gXGkQcwXXxjNKSqreRftBYUK",
-     "slot": 475133439
+     "slot": 475134953
     }
    ],
    "counts": {
-    "holds": 3,
+    "holds": 4,
     "contradicted": 0,
     "partly": 0,
     "unchecked": 0
    },
    "status": "claims",
-   "statusText": "3 checkable claims found.",
+   "statusText": "4 checkable claims found.",
    "leaves": [
     {
      "kind": "report",
-     "preimage": "{\"cluster\":\"mainnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://pinothedino.com/\",\"mint\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"slot\":475133439,\"status\":\"claims\"}",
-     "hash": "448e480e3d1f79c66a28d03e7d41edd7a81d56479d6665252b42495c5657039f"
+     "preimage": "{\"cluster\":\"mainnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://pinothedino.com/\",\"mint\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"slot\":475134953,\"status\":\"claims\"}",
+     "hash": "1536b5745175d863c3ef339ea59f16279753ae4ba4b147239952b9721b194b13"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"owner: SPL Token program (no extensions)\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"$PINO is a community-driven Solana memecoin with 0/0 tax, locked liquidity, and a $77M comeback story.\",\"result\":\"holds\",\"slot\":475133439,\"source\":\"https://www.pinothedino.com/\"}",
-     "hash": "740b990e4f2c5288dae284d92d2faf9af10bd8d750a2ee360d8cc37fb7c9b343"
+     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"owner: SPL Token program (no extensions)\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"$PINO is a community-driven Solana memecoin with 0/0 tax, locked liquidity, and a $77M comeback story.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/\"}",
+     "hash": "36469cc2b1c6d68366bb1c8106950ae0a5ed5f6b0b77ca4e44c12154fb8db045"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"mintAuthority: null\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"LP Locked & Contract Renounced forever\",\"result\":\"holds\",\"slot\":475133439,\"source\":\"https://www.pinothedino.com/\"}",
-     "hash": "4eea5dd55d88746842c3f69b832b79d748cd93ccde9553a3e1f87abd58144124"
+     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"mintAuthority: null\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/\"}",
+     "hash": "1b0d3f37d37e5926514a79f1d23adedff11c6952edd330d10a66cf294783388d"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"5f5CLDqDUzvxpZ5xt9n9gXGkQcwXXxjNKSqreRftBYUK\",\"chainValue\":\"isMutable: false, updateAuthority: TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM\",\"claimType\":\"metadata_locked\",\"kind\":\"claim\",\"quote\":\"fun says token metadata is immutable once created and that the contract is renounced upon creation, which is why socials and metadata cannot simply be edited later.\",\"result\":\"holds\",\"slot\":475133439,\"source\":\"https://www.pinothedino.com/what-is-pino/\"}",
-     "hash": "68a1766311e6f64baf691bd80ebe2784cdff18ac1a25e1e850278792cb8e0141"
+     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"supply: 989676807270184, decimals: 6\",\"claimType\":\"total_supply\",\"kind\":\"claim\",\"quote\":\"$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/\"}",
+     "hash": "96063cafbecdd3d36cc06a0ac76387f47c072aff32abdaa0280943e14f9fa943"
+    },
+    {
+     "kind": "claim",
+     "preimage": "{\"account\":\"5f5CLDqDUzvxpZ5xt9n9gXGkQcwXXxjNKSqreRftBYUK\",\"chainValue\":\"isMutable: false, updateAuthority: TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM\",\"claimType\":\"metadata_locked\",\"kind\":\"claim\",\"quote\":\"Pump.fun says token metadata is immutable once created and that the contract is renounced upon creation, which is why socials and metadata cannot simply be edited later.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/what-is-pino/\"}",
+     "hash": "71e1da207cd68caab8b7df0c2fb9728541a05b36e59626f59687bfffc46d2296"
     }
    ],
-   "root": "223d5406a7959634350ad525fa6f71583f5098c575c941edcb813c67c54439f4",
+   "root": "e455235a1e33f55a2bdf7c6d0a8bf4671c9684c4c645d11b23345df0e91ff5cf",
    "anchor": {
     "cluster": "devnet",
     "program": "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb",
     "publisher": "5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z",
-    "account": "PPY7bm3nA6PrxAiXNmT3ASRwwNDVKc2YvQGLoakua22",
-    "signature": "2fP7J9iaUiTNkriJxwWesfVmDA2HgHmV8URXdwDmjWuMWeKSE7Cb6sQSRUPj4QjETzy3pbMNMXPqvZww8boTr4om",
-    "slot": 527387866,
-    "explorerTx": "https://solscan.io/tx/2fP7J9iaUiTNkriJxwWesfVmDA2HgHmV8URXdwDmjWuMWeKSE7Cb6sQSRUPj4QjETzy3pbMNMXPqvZww8boTr4om?cluster=devnet",
-    "explorerAccount": "https://solscan.io/account/PPY7bm3nA6PrxAiXNmT3ASRwwNDVKc2YvQGLoakua22?cluster=devnet"
+    "account": "4Rbob4xfW3qNVBxDYwS625iV3DABEfZnusGDQxsWQQjL",
+    "signature": "sSSQngqJrzVtyp7oYsEcokcFYjXJ3moHaPJUr6BrPcXrYqVde9Y2mcLzwnUA19J9VNNcVyb5nEebjaPGd8D5gdi",
+    "slot": 527389199,
+    "explorerTx": "https://solscan.io/tx/sSSQngqJrzVtyp7oYsEcokcFYjXJ3moHaPJUr6BrPcXrYqVde9Y2mcLzwnUA19J9VNNcVyb5nEebjaPGd8D5gdi?cluster=devnet",
+    "explorerAccount": "https://solscan.io/account/4Rbob4xfW3qNVBxDYwS625iV3DABEfZnusGDQxsWQQjL?cluster=devnet"
    },
    "anchorNote": "",
    "spotter": "patterns",
