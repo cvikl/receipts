@@ -8,7 +8,7 @@ export function Nav() {
   return (
     <nav className="nav">
       <Link href="/" aria-current={path === "/" ? "page" : undefined}>
-        Ask
+        Replay
       </Link>
       <Link href="/verify" aria-current={path?.startsWith("/verify") ? "page" : undefined}>
         Verify

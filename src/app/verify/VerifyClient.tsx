@@ -9,9 +9,9 @@ import { MerkleTree } from "@/components/MerkleTree";
 import { loadLast, short } from "@/lib/client/storage";
 import type { SourceDocument } from "@/lib/documents";
 import { chunkDocument } from "@/lib/documents";
+import { DEFAULT_SET, setForDocIds } from "@/lib/docsets";
 import { EXAMPLE_RECEIPTS, exampleById } from "@/lib/examples";
 import type { Receipt } from "@/lib/receipt";
-import { SAMPLE_DOCUMENTS } from "@/lib/samples";
 import { checkOnChain, explorerAddress, explorerTx, rpcFor, type OnChainCheck } from "@/lib/solana";
 import { verifyOffChain, type OffChainResult } from "@/lib/verify";
 
@@ -36,11 +36,16 @@ function tamper(receipt: Receipt, docs: SourceDocument[]): SourceDocument[] {
   });
 }
 
+/** The untouched document set a shipped receipt was made over. */
+function docsFor(r: Receipt): SourceDocument[] {
+  return (setForDocIds(r.documents.map((d) => d.docId)) ?? DEFAULT_SET).documents;
+}
+
 export function VerifyClient() {
   const params = useSearchParams();
   const [receipt, setReceipt] = useState<Receipt | null>(null);
-  const [original, setOriginal] = useState<SourceDocument[]>(SAMPLE_DOCUMENTS);
-  const [docs, setDocs] = useState<SourceDocument[]>(SAMPLE_DOCUMENTS);
+  const [original, setOriginal] = useState<SourceDocument[]>(DEFAULT_SET.documents);
+  const [docs, setDocs] = useState<SourceDocument[]>(DEFAULT_SET.documents);
   const [active, setActive] = useState(0);
   const [paste, setPaste] = useState("");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -63,8 +68,9 @@ export function VerifyClient() {
       }
       const example = exampleById(id);
       if (example) {
-        setOriginal(SAMPLE_DOCUMENTS);
-        setDocs(SAMPLE_DOCUMENTS);
+        const ds = docsFor(example);
+        setOriginal(ds);
+        setDocs(ds);
         setReceipt(example);
         return;
       }
@@ -110,10 +116,11 @@ export function VerifyClient() {
     }
   }
 
-  /** Example receipts were made over the untouched sample documents, so those are loaded with them. */
+  /** Example receipts were made over the untouched sample sets, so the matching set is loaded with them. */
   function loadExample(r: Receipt) {
-    setOriginal(SAMPLE_DOCUMENTS);
-    setDocs(SAMPLE_DOCUMENTS);
+    const ds = docsFor(r);
+    setOriginal(ds);
+    setDocs(ds);
     setActive(0);
     setReceipt(r);
     setOutcome(null);
