@@ -41,6 +41,15 @@ const after = excerpt(tamperedDocs.find((d) => d.id === cited.id)!.text, run.tam
 const firstLine = receipt.answer.split("\n")[0].replace(/\s*\[\d+\]$/, "");
 const answerShort = firstLine.length > 190 ? `${firstLine.slice(0, firstLine.lastIndexOf(" ", 186))} …"` : firstLine;
 const cut = (s: string, n = 6) => `${s.slice(0, n)}…${s.slice(-4)}`;
+const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Fixed UTC wording, the same on the server and in the browser. */
+function utc(iso: string): string {
+  const d = new Date(iso);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`;
+}
+const anchoredAt = utc(anchor.anchoredAt ?? run.recordedAt);
 
 const STEPS = [
   "A question over five articles of the GDPR.",
@@ -52,6 +61,9 @@ const STEPS = [
 ];
 const IDLE = STEPS.length;
 
+const tamperedKinds = bench.byKind.filter((k) => k.group === "tampered");
+const harmlessKinds = bench.byKind.filter((k) => k.group === "harmless");
+
 type Live = { left: string; right: string; at: string } | { error: string } | null;
 
 export default function Home() {
@@ -60,6 +72,7 @@ export default function Home() {
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stage = useRef<HTMLElement | null>(null);
   const workspace = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
@@ -67,6 +80,7 @@ export default function Home() {
   function replay() {
     if (timer.current) clearTimeout(timer.current);
     const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stage.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     const tick = (n: number) => {
       setStep(n);
       if (n < IDLE) timer.current = setTimeout(() => tick(n + 1), reduced ? 900 : n === IDLE - 1 ? 2600 : 2000);
@@ -102,214 +116,384 @@ export default function Home() {
   const hm = bench.harmless;
 
   return (
-    <main>
-      <section className="pitch">
-        <h1>Every AI answer gets a receipt on Solana that proves which passages it was drawn from, so a lawyer or auditor can check it later.</h1>
+    <main className="home">
+      <div className="notice">
+        <span className="tagpill">Devnet</span>
+        Dev3pack Global Hackathon
+        <a href={run.explorer.program} target="_blank" rel="noreferrer">
+          The program on Solana
+          <svg viewBox="0 0 16 16" aria-hidden>
+            <path d="m6 3.5 4.5 4.5L6 12.5" />
+          </svg>
+        </a>
+      </div>
+
+      <section className="frame intro">
+        <h1>
+          Every AI answer gets a receipt. <br />
+          Anyone can check it on Solana.
+        </h1>
+        <p className="lede">
+          For lawyers and auditors: it proves which passages the answer came from. Change one word in a source and the check fails.
+        </p>
         <div className="actions">
-          <button className="btn accent" onClick={replay}>
-            {playing ? "Replaying…" : "Replay a real run"}
+          <button className="btn primary" onClick={replay}>
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <path d="M4.5 2.8v10.4L13 8z" />
+            </svg>
+            {playing ? "Replaying" : "Replay a real run"}
           </button>
           <button className="btn ghost" onClick={runLive}>
-            Run it live
+            Try your own question
           </button>
-          <p className="narration" aria-live="polite">
-            {playing ? STEPS[step] : "Recorded on Solana devnet. Every id below is real and opens in the explorer."}
-          </p>
         </div>
       </section>
 
-      <section className={`stage${playing ? " playing" : ""}`} aria-label="One recorded run">
-        <div className="stage-top">
-          <div className={`cell ${on(0)}`}>
-            <span className="tag">Question</span>
-            <p>{receipt.question}</p>
-          </div>
-          <div className={`cell ${on(1)}`}>
-            <span className="tag">Answer, with its source</span>
-            <p>
-              {answerShort} <span className="cite">1</span>
-            </p>
-          </div>
-          <div className={`cell chain ${on(2)}`}>
-            <span className="tag">
-              <i className="sol" aria-hidden /> Anchored on Solana devnet
+      <section className="band" aria-label="One recorded run">
+        <article ref={stage} className={`window stage${playing ? " playing" : ""}`}>
+          <div className="window-bar">
+            <span className="dots" aria-hidden>
+              <i />
+              <i />
+              <i />
             </span>
-            <p className="mono">
-              root {cut(receipt.root, 8)}
-              <br />
-              <a href={run.explorer.tx} target="_blank" rel="noreferrer">
-                transaction {cut(anchor.signature, 8)}
-              </a>
+            <p className={`caption${playing ? " live" : ""}`} aria-live="polite">
+              {playing ? STEPS[step] : "One recorded run. Left: the article as cited. Right: one number changed."}
             </p>
           </div>
-        </div>
 
-        <div className="stage-panes">
-          <div className={`pane ok ${on(3)}`}>
-            <h2>The article as cited</h2>
-            <blockquote>
-              {before[0]}
-              <mark>{before[1]}</mark>
-              {before[2]}
-            </blockquote>
-            <dl>
-              <dt>Root</dt>
-              <dd className="mono">{cut(run.clean.root, 10)}</dd>
-              <dt>Address</dt>
-              <dd className="mono">
-                <a href={run.explorer.account} target="_blank" rel="noreferrer">
-                  {cut(anchor.receiptAccount!, 8)}
-                </a>
-              </dd>
-            </dl>
-            <p className="result">
-              <b>Valid</b> account found, record matches
-            </p>
-          </div>
-          <div className={`pane bad ${on(4)}`}>
-            <h2>One number changed</h2>
-            <blockquote>
-              {after[0]}
-              <mark>{after[1]}</mark>
-              {after[2]}
-            </blockquote>
-            <dl className={on(5)}>
-              <dt>Root</dt>
-              <dd className="mono">{cut(run.tampered.root, 10)}</dd>
-              <dt>Address</dt>
-              <dd className="mono">
-                <a href={`https://explorer.solana.com/address/${run.tampered.address}?cluster=devnet`} target="_blank" rel="noreferrer">
-                  {cut(run.tampered.address, 8)}
-                </a>
-              </dd>
-            </dl>
-            <p className={`result ${on(5)}`}>
-              <b>Tampered</b> no account at that address
-            </p>
-          </div>
-        </div>
+          <div className="window-body">
+            <header className={`receipt-head ${on(2)}`}>
+              <div className="receipt-title">
+                <h2>Receipt</h2>
+                <span className="kv-inline">
+                  <abbr>Root</abbr>
+                  <span className="mono">{cut(receipt.root, 8)}</span>
+                </span>
+              </div>
+              <dl className="receipt-meta">
+                <div>
+                  <dt>Anchored</dt>
+                  <dd>{anchoredAt}</dd>
+                </div>
+                <div>
+                  <dt>Slot</dt>
+                  <dd className="mono">{grouped(run.clean.slot)}</dd>
+                </div>
+                <div>
+                  <dt>Publisher</dt>
+                  <dd className="mono">{cut(anchor.authority, 6)}</dd>
+                </div>
+                <div>
+                  <dt>Transaction</dt>
+                  <dd className="mono">
+                    <a href={run.explorer.tx} target="_blank" rel="noreferrer">
+                      {cut(anchor.signature, 8)}
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+              <span className={`stamp${playing && step === 2 ? " press" : ""}`}>On Solana devnet</span>
+            </header>
 
-        <div className="stage-foot">
-          <button className="linkbtn" onClick={checkNow} disabled={checking}>
-            {checking ? "Reading devnet…" : "Check both copies against devnet now"}
-          </button>
-          {live && "error" in live && <span className="live bad">Devnet did not answer: {live.error}. Try again.</span>}
-          {live && "left" in live && (
-            <span className="live">
-              {live.at}: left copy <b>{live.left === "anchored" ? "found on chain" : live.left}</b>, right copy{" "}
-              <b>{live.right === "not-found" ? "not on chain" : live.right}</b>. Read by your browser from a Solana RPC node.
-            </span>
-          )}
-        </div>
+            <div className="qa">
+              <div className={on(0)}>
+                <h3>Question</h3>
+                <p>{receipt.question}</p>
+              </div>
+              <div className={on(1)}>
+                <h3>Answer, with its source</h3>
+                <p>
+                  {answerShort} <span className="cite">1</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="panes">
+              <section className={`pane ok ${on(3)}`}>
+                <h3>The article as cited</h3>
+                <blockquote>
+                  {before[0]}
+                  <mark>{before[1]}</mark>
+                  {before[2]}
+                </blockquote>
+                <dl className="rows">
+                  <div>
+                    <dt>Root</dt>
+                    <dd className="mono">{cut(run.clean.root, 8)}</dd>
+                  </div>
+                  <div>
+                    <dt>Address</dt>
+                    <dd className="mono">
+                      <a href={run.explorer.account} target="_blank" rel="noreferrer">
+                        {cut(anchor.receiptAccount!, 8)}
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+                <p className="verdict-line">
+                  <b>Valid</b> account found, record matches
+                </p>
+              </section>
+              <section className={`pane bad ${on(4)}`}>
+                <h3>One number changed</h3>
+                <blockquote>
+                  {after[0]}
+                  <mark>{after[1]}</mark>
+                  {after[2]}
+                </blockquote>
+                <dl className={`rows ${on(5)}`}>
+                  <div>
+                    <dt>Root</dt>
+                    <dd className="mono">{cut(run.tampered.root, 8)}</dd>
+                  </div>
+                  <div>
+                    <dt>Address</dt>
+                    <dd className="mono">
+                      <a href={`https://explorer.solana.com/address/${run.tampered.address}?cluster=devnet`} target="_blank" rel="noreferrer">
+                        {cut(run.tampered.address, 8)}
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+                <p className={`verdict-line ${on(5)}`}>
+                  <b>Tampered</b> no account at that address
+                </p>
+              </section>
+            </div>
+
+            <footer className="window-foot">
+              <button className="btn small" onClick={checkNow} disabled={checking}>
+                {checking ? "Reading devnet" : "Check both copies against devnet now"}
+              </button>
+              {!live && <span className="live">Your browser asks a public Solana node. Our server is not involved.</span>}
+              {live && "error" in live && <span className="live bad">Devnet did not answer: {live.error}. Try again.</span>}
+              {live && "left" in live && (
+                <span className="live">
+                  {live.at}: left copy <b>{live.left === "anchored" ? "found on chain" : live.left}</b>, right copy{" "}
+                  <b>{live.right === "not-found" ? "not on chain" : live.right}</b>.
+                </span>
+              )}
+            </footer>
+          </div>
+        </article>
       </section>
 
-      <section className="proof" aria-label="Measured result">
-        <div>
-          <strong>
-            {tp.rejected} of {tp.total}
-          </strong>
-          tampered copies rejected
-        </div>
-        <div>
-          <strong>{tp.falsePasses}</strong>
-          false passes
-        </div>
-        <div>
-          <strong>
-            {hm.valid} of {hm.total}
-          </strong>
-          harmless changes still valid
-        </div>
-        <p>
-          Seeded benchmark over {bench.sets[0].documents} real GDPR articles and an invented contract pack: {bench.byKind.filter((k) => k.group === "tampered").length} kinds
-          of edit, from one digit to a forged receipt. Rerun it: <code>npm run bench</code>.{" "}
+      <section className="frame stats" aria-label="Measured result">
+        <dl>
+          <div>
+            <dd>
+              {grouped(tp.rejected)}
+              <small>of {grouped(tp.total)}</small>
+            </dd>
+            <dt>tampered copies rejected</dt>
+          </div>
+          <div>
+            <dd>{tp.falsePasses}</dd>
+            <dt>false passes</dt>
+          </div>
+          <div>
+            <dd>
+              {hm.valid}
+              <small>of {hm.total}</small>
+            </dd>
+            <dt>harmless changes still valid</dt>
+          </div>
+          <div>
+            <dd>{tamperedKinds.length}</dd>
+            <dt>kinds of tampering tried</dt>
+          </div>
+        </dl>
+        <p className="source-line">
+          Seeded benchmark over {bench.sets[0].documents} real GDPR articles and an invented contract pack. Rerun it with <code>npm run bench</code>.{" "}
           <a href={`${REPO}/blob/HEAD/src/lib/bench.ts`} target="_blank" rel="noreferrer">
             Read the cases
           </a>
         </p>
       </section>
 
-      <section className="judge" aria-label="For the judge">
-        <h2>For the judge, three clicks</h2>
-        <ol>
+      {open && (
+        <section ref={workspace} className="frame sec live-run" aria-label="Try your own question">
+          <header className="sec-head">
+            <h2>Try your own question.</h2>
+            <p>Your documents, your question. The answer gets a receipt, anchored on devnet while you watch.</p>
+          </header>
+          <Workspace />
+        </section>
+      )}
+
+      <section className="frame sec" aria-label="For the judge">
+        <header className="sec-head">
+          <h2>Three clicks for a judge.</h2>
+        </header>
+        <ol className="clicks">
           <li>
-            <button className="linkbtn" onClick={replay}>
+            <button className="click-title" onClick={replay}>
               Replay a real run
             </button>
             <span>One answer, its receipt, then the same check on an edited copy.</span>
           </li>
           <li>
-            <a href={run.explorer.tx} target="_blank" rel="noreferrer">
+            <a className="click-title" href={run.explorer.tx} target="_blank" rel="noreferrer">
               Open the transaction
             </a>
             <span>The anchoring call to our program, in Solana Explorer.</span>
           </li>
           <li>
-            <Link href={`/verify?id=${receipt.root.slice(0, 16)}`}>Change a word yourself</Link>
+            <Link className="click-title" href={`/verify?id=${receipt.root.slice(0, 16)}`}>
+              Change a word yourself
+            </Link>
             <span>Edit the article in the verifier and watch the verdict flip.</span>
           </li>
         </ol>
       </section>
 
-      {open && (
-        <section ref={workspace} className="live-run" aria-label="Run it live">
-          <h2>Run it live</h2>
-          <p className="muted">Your documents, your question. The answer gets a receipt, and the receipt is anchored on devnet while you watch.</p>
-          <Workspace />
-        </section>
-      )}
-
-      <section className="explain">
-        <div>
-          <h2>What goes into a receipt</h2>
-          <p className="muted">
-            One leaf for the question, the answer and the model, one per cited document and one per cited passage. The {receipt.leaves.length} leaves of the
-            recorded run fold into the root that is on chain.
-          </p>
-          <div className="tree-wrap">
-            <MerkleTree leaves={receipt.leaves} />
-          </div>
-        </div>
-        <div>
-          <h2>
-            <i className="sol" aria-hidden /> Built on Solana
-          </h2>
-          <ul className="built">
-            <li>
-              <b>An Anchor program</b> with two instructions, <code>anchor_receipt</code> and <code>revoke_receipt</code>.{" "}
+      <section className="frame sec" aria-label="How a receipt is made">
+        <header className="sec-head">
+          <h2>Hash the sources. Anchor the root.</h2>
+          <p>The address of a receipt is derived from its content, so an edited document leads to an empty address.</p>
+        </header>
+        <div className="duo code-right">
+          <figure className="plate">
+            <figcaption>The {receipt.leaves.length} leaves of the recorded run</figcaption>
+            <div className="tree-wrap">
+              <MerkleTree leaves={receipt.leaves} />
+            </div>
+            <p>One leaf for the question, the answer and the model, one per cited document, one per cited passage.</p>
+          </figure>
+          <figure className="plate">
+            <figcaption>Where it lives on Solana</figcaption>
+            <div className="code">
+              <div className="code-file" title="programs/provenance_registry/src/instructions/anchor_receipt.rs">
+                instructions/anchor_receipt.rs
+              </div>
+              <pre>
+                <code>
+                  {`#[account(
+    init,
+    payer = authority,
+    space = 8 + Receipt::INIT_SPACE,
+`}
+                  <b>{`seeds = [RECEIPT_SEED, authority.key().as_ref(), args.root.as_ref()],`}</b>
+                  {`    bump
+)]
+pub receipt: Account<'info, Receipt>,`}
+                </code>
+              </pre>
+            </div>
+            <p>
               <a href={`${REPO}/blob/HEAD/programs/provenance_registry/src/lib.rs`} target="_blank" rel="noreferrer">
-                Source
+                Program source
               </a>
-              ,{" "}
               <a href={run.explorer.program} target="_blank" rel="noreferrer">
-                live on devnet
+                Live on devnet
               </a>
-            </li>
-            <li>
-              <b>Program derived addresses</b>: the account lives at <code>["receipt", publisher, root]</code>, so the content itself is the lookup key. An
-              edited document leads to an empty address.
-            </li>
-            <li>
-              <b>Verification over plain RPC</b>: the browser calls <code>getAccountInfo</code> on a public node. Our server is not asked.
-            </li>
-            <li>
-              <b>Memo program</b> as a fallback where the registry is not deployed.
-            </li>
-          </ul>
+            </p>
+          </figure>
         </div>
       </section>
 
-      <section className="limits">
-        <h2>Limits</h2>
-        <p>
-          A receipt proves that an answer cited these exact passages and that they have not changed since. It does not prove the answer is right, or that the
-          model used the passages rather than only citing them. The benchmark checks the hashing and the lookup rule offline; the recorded run and the button
-          above are the same check against the live program. This is a hackathon build on devnet, with a single publisher key and no audit.
-        </p>
-        <h2>Team</h2>
-        <p>
-          Timotej Cvikl, University of Ljubljana: computer science, software engineering. Bernard Liu, University of Cambridge: IP and technology governance.
-        </p>
+      <section className="frame sec" aria-label="Benchmark by kind of change">
+        <header className="sec-head">
+          <h2>{tamperedKinds.length} kinds of tampering. None got through.</h2>
+        </header>
+        <div className="duo wide-left">
+          <figure className="plate">
+            <figcaption>
+              Tampered: {grouped(tp.rejected)} of {grouped(tp.total)} rejected
+            </figcaption>
+            <ul className="kinds two">
+              {tamperedKinds.map((k) => (
+                <li key={k.kind}>
+                  <span>{k.kind}</span>
+                  <b>
+                    {k.correct} / {k.total}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          </figure>
+          <figure className="plate">
+            <figcaption>
+              Harmless: {hm.valid} of {hm.total} still valid
+            </figcaption>
+            <ul className="kinds">
+              {harmlessKinds.map((k) => (
+                <li key={k.kind}>
+                  <span>{k.kind}</span>
+                  <b>
+                    {k.correct} / {k.total}
+                  </b>
+                </li>
+              ))}
+            </ul>
+          </figure>
+        </div>
+      </section>
+
+      <section className="frame sec" aria-label="Built on Solana">
+        <header className="sec-head">
+          <h2>What Solana does here.</h2>
+        </header>
+        <dl className="spec">
+          <div>
+            <dt>Program</dt>
+            <dd>
+              An Anchor program with two instructions, <code>anchor_receipt</code> and <code>revoke_receipt</code>.
+            </dd>
+            <dd className="mono">
+              <a href={run.explorer.program} target="_blank" rel="noreferrer">
+                {cut(anchor.programId!, 8)}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Address</dt>
+            <dd>
+              A program derived address from <code>[&quot;receipt&quot;, publisher, root]</code>. The content is the lookup key.
+            </dd>
+            <dd className="mono">
+              <a href={run.explorer.account} target="_blank" rel="noreferrer">
+                {cut(anchor.receiptAccount!, 8)}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Check</dt>
+            <dd>
+              The browser calls <code>getAccountInfo</code> on a public RPC node. Our server is not asked.
+            </dd>
+            <dd className="mono">
+              <a href={`${REPO}/blob/HEAD/src/lib/solana.ts`} target="_blank" rel="noreferrer">
+                solana.ts
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Fallback</dt>
+            <dd>The Memo program, where the registry is not deployed.</dd>
+            <dd className="mono" />
+          </div>
+        </dl>
+      </section>
+
+      <section className="frame sec ends">
+        <div>
+          <h2>Limits</h2>
+          <p>
+            A receipt proves that an answer cited these exact passages and that they have not changed since. It does not prove the answer is right, or that the
+            model used the passages rather than only citing them. The benchmark checks the hashing and the lookup rule offline; the recorded run is the same
+            check against the live program. This is a hackathon build on devnet, with a single publisher key and no audit.
+          </p>
+        </div>
+        <div>
+          <h2>Team</h2>
+          <p>
+            Timotej Cvikl, University of Ljubljana: computer science, software engineering.
+            <br />
+            Bernard Liu, University of Cambridge: IP and technology governance.
+          </p>
+        </div>
       </section>
     </main>
   );

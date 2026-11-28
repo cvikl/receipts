@@ -4,8 +4,10 @@ import { VerifyClient } from "./VerifyClient";
 
 export default function VerifyPage() {
   return (
-    <Suspense fallback={null}>
-      <VerifyClient />
-    </Suspense>
+    <div className="frame tool">
+      <Suspense fallback={null}>
+        <VerifyClient />
+      </Suspense>
+    </div>
   );
 }
