@@ -1,0 +1,133 @@
+// The quote rule: a spotter only points, code cuts. A quote is always a slice of the page text.
+import { describe, expect, it } from "vitest";
+
+import { pointersFromModel } from "@/lib/claims/model";
+import { htmlToText, markdownToText, publicUrl } from "@/lib/claims/read";
+import { cut, locate, spotAll, spotWithPatterns } from "@/lib/claims/spot";
+import { CLAIM_TYPES, RESULT_LABEL, type Source } from "@/lib/claims/types";
+
+const page = (text: string, kind: Source["kind"] = "website"): Source => ({ url: "https://example.org/", kind, reader: "fetch", title: "", text });
+
+const SITE = `MoonPup is the friendliest dog on Solana.
+Tokenomics: Total supply 1,000,000,000 MOONPUP. 0% tax on every buy and sell.
+Mint authority revoked and freeze authority revoked at launch, so we can't freeze wallets.
+Our contracts are immutable. Metadata is locked forever. No hidden functions.
+Is the liquidity locked? We will renounce ownership soon.`;
+
+describe("pattern spotter", () => {
+  const claims = cut(page(SITE), spotWithPatterns(SITE), "patterns");
+
+  it("finds each claim type the page states", () => {
+    expect(claims.map((c) => c.type).sort()).toEqual([...CLAIM_TYPES].sort());
+  });
+
+  it("every quote is a slice of the page text", () => {
+    for (const c of claims) {
+      expect(SITE.slice(c.start, c.end)).toBe(c.quote);
+      expect(SITE.includes(c.quote)).toBe(true);
+    }
+  });
+
+  it("reads the supply figure as written", () => {
+    expect(claims.find((c) => c.type === "total_supply")!.value).toBe("1,000,000,000");
+  });
+
+  it("skips questions, plans and negations", () => {
+    expect(spotWithPatterns("Is the mint renounced?")).toEqual([]);
+    expect(spotWithPatterns("We will burn the mint authority soon.")).toEqual([]);
+    expect(spotWithPatterns("The mint authority is not yet revoked.")).toEqual([]);
+    expect(spotWithPatterns("A nice dog coin for everyone.")).toEqual([]);
+  });
+
+  it("'all authorities' is marked so both authorities get checked", () => {
+    const [p] = spotWithPatterns("Contract renounced.");
+    expect(p.type).toBe("mint_renounced");
+    expect(p.value).toBe("all");
+  });
+
+  it("a long sentence is narrowed to a window that is still a slice", () => {
+    const long = `${"word ".repeat(120)}the mint authority is revoked ${"tail ".repeat(120)}`;
+    const [c] = cut(page(long), spotWithPatterns(long), "patterns");
+    expect(c.quote.length).toBeLessThanOrEqual(300);
+    expect(long.includes(c.quote)).toBe(true);
+    expect(c.quote).toContain("mint authority is revoked");
+  });
+});
+
+describe("model spotter: the model never writes the quote", () => {
+  it("cuts the span the model points at", () => {
+    const [p] = pointersFromModel(SITE, [{ claim_type: "zero_tax", first_words: "0% tax on", last_words: "buy and sell." }]);
+    expect(SITE.slice(p.start, p.end)).toBe("0% tax on every buy and sell.");
+  });
+
+  it("drops a claim whose words are not on the page", () => {
+    expect(pointersFromModel(SITE, [{ claim_type: "zero_tax", first_words: "Liquidity is burned", last_words: "forever and ever." }])).toEqual([]);
+    expect(pointersFromModel(SITE, [{ claim_type: "zero_tax", first_words: "0% tax on", last_words: "words that are absent" }])).toEqual([]);
+  });
+
+  it("drops claim types outside the fixed list and repeated types", () => {
+    const rows = [
+      { claim_type: "lp_burned", first_words: "MoonPup is the", last_words: "dog on Solana." },
+      { claim_type: "zero_tax", first_words: "0% tax on", last_words: "buy and sell." },
+      { claim_type: "zero_tax", first_words: "MoonPup is the", last_words: "dog on Solana." },
+    ];
+    const out = pointersFromModel(SITE, rows);
+    expect(out).toHaveLength(1);
+    expect(out[0].type).toBe("zero_tax");
+  });
+
+  it("tolerates different whitespace, never different words", () => {
+    expect(locate("Mint   authority\nrevoked today.", "Mint authority", "revoked today.")).toEqual({ start: 0, end: 31 });
+    expect(locate("Mint authority revoked today.", "Mint authority", "revoked tomorrow.")).toBeNull();
+  });
+
+  it("falls back to patterns for a page when the model fails", async () => {
+    const out = await spotAll([page(SITE)], async () => {
+      throw new Error("model down");
+    });
+    expect(out.spotter).toBe("patterns");
+    expect(out.claims.length).toBe(CLAIM_TYPES.length);
+  });
+
+  it("with a model, the quote still comes from the page", async () => {
+    const out = await spotAll([page(SITE)], async (s) => pointersFromModel(s.text, [{ claim_type: "immutable_program", first_words: "Our contracts are", last_words: "are immutable." }]));
+    expect(out.spotter).toBe("model");
+    expect(out.claims).toHaveLength(1);
+    expect(out.claims[0].quote).toBe("Our contracts are immutable.");
+    expect(out.claims[0].spottedBy).toBe("model");
+  });
+
+  it("the website wins over the token description for the same claim type", async () => {
+    const out = await spotAll([page("Mint authority revoked.", "token description"), page("Mint revoked at launch.")]);
+    expect(out.claims).toHaveLength(1);
+    expect(out.claims[0].sourceKind).toBe("website");
+  });
+});
+
+describe("reading pages", () => {
+  it("markdown becomes the text a visitor reads", () => {
+    const text = markdownToText("# Tokenomics\n\n**0% tax** on [every trade](https://x.example/a).\n\n![logo](https://x.example/l.png)");
+    expect(text).toBe("Tokenomics\n\n0% tax on every trade.");
+  });
+
+  it("html is reduced to its visible text", () => {
+    const { text, title } = htmlToText("<html><head><title>MoonPup</title><style>.a{}</style></head><body><script>var a=1</script><h1>Mint&nbsp;renounced</h1><p>0% tax &amp; no fees</p></body></html>");
+    expect(title).toBe("MoonPup");
+    expect(text).toContain("Mint renounced");
+    expect(text).toContain("0% tax & no fees");
+    expect(text).not.toContain("var a");
+  });
+
+  it("only public web addresses are read", () => {
+    expect(publicUrl("example.org/docs")?.toString()).toBe("https://example.org/docs");
+    for (const bad of ["http://localhost:3000", "http://127.0.0.1/x", "http://10.0.0.5", "http://192.168.1.1", "file:///etc/passwd", "http://box.internal/", "ftp://example.org"]) {
+      expect(publicUrl(bad)).toBeNull();
+    }
+  });
+});
+
+describe("wording", () => {
+  it("there are exactly four results, in the agreed words", () => {
+    expect(Object.values(RESULT_LABEL)).toEqual(["Holds", "Contradicted by the chain", "Partly holds", "Cannot be checked from public data"]);
+  });
+});
