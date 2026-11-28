@@ -1,6 +1,6 @@
 /**
- * Verify a saved receipt from the command line against the sample documents
- * (or a folder of <docId>.txt files).
+ * Verify a saved receipt from the command line against the shipped document set
+ * it cites (or a folder of <docId>.txt files).
  *   npm run demo:verify -- data/receipts/<file>.json [--docs folder]
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -9,7 +9,7 @@ import { Connection } from "@solana/web3.js";
 
 import type { SourceDocument } from "../src/lib/documents";
 import type { Receipt } from "../src/lib/receipt";
-import { SAMPLE_DOCUMENTS } from "../src/lib/samples";
+import { DEFAULT_SET, setForDocIds } from "../src/lib/docsets";
 import { checkOnChain, rpcFor } from "../src/lib/solana";
 import { verifyOffChain } from "../src/lib/verify";
 
@@ -17,7 +17,7 @@ async function main() {
   const [file, ...rest] = process.argv.slice(2);
   if (!file) throw new Error("usage: verify-receipt <receipt.json> [--docs folder]");
   const receipt = JSON.parse(readFileSync(file, "utf8")) as Receipt;
-  let docs: SourceDocument[] = SAMPLE_DOCUMENTS;
+  let docs: SourceDocument[] = (setForDocIds(receipt.documents.map((d) => d.docId)) ?? DEFAULT_SET).documents;
   const i = rest.indexOf("--docs");
   if (i >= 0) {
     const dir = rest[i + 1];
