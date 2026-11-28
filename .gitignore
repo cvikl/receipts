@@ -34,3 +34,5 @@ submission/
 internal/
 /*.md
 !/README.md
+deploy/.env
+deploy/publish.sh

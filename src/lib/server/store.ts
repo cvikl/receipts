@@ -6,13 +6,18 @@ import { exampleById } from "../examples";
 import type { Receipt } from "../receipt";
 
 /**
- * Receipts are small JSON files. Locally they go to data/receipts. On a
+ * Receipts are small JSON files. They go to RECEIPTS_DIR when it is set (the
+ * container volume), otherwise to data/receipts. On a
  * serverless host the project folder is read-only, so they go to the temp
  * folder, which lasts only as long as the instance. That is fine: the browser
  * keeps its own copy and the chain holds the root. This store is a convenience
  * for share links, not the record.
  */
-const DIRS = [path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "receipts"), path.join(os.tmpdir(), "prov-receipts")];
+const DIRS = [
+  ...(process.env.RECEIPTS_DIR ? [process.env.RECEIPTS_DIR] : []),
+  path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "receipts"),
+  path.join(os.tmpdir(), "prov-receipts"),
+];
 
 export function receiptId(receipt: Receipt): string {
   return receipt.root.slice(0, 16);

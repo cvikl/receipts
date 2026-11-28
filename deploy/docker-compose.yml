@@ -1,0 +1,25 @@
+# Provenance Receipts on the shared box: joins the Caddy network, publishes no host port,
+# keeps anchored receipts in a volume. Settings and the devnet-only key come from deploy/.env.
+services:
+  receipts:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: receipts:latest
+    container_name: receipts
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - RECEIPTS_DIR=/data
+      - SOLANA_CLUSTER=devnet
+    volumes:
+      - receipts_data:/data
+    networks:
+      - deploy_default
+
+volumes:
+  receipts_data:
+
+networks:
+  deploy_default:
+    external: true

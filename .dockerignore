@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env*.local
+deploy/.env
+.devnet
+.localnet
+target
+data
+concept
+internal
+submission
