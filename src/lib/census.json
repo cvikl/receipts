@@ -1,0 +1,12 @@
+{
+  "date": "29 November 2026",
+  "tokens": 543,
+  "pagesWithText": 401,
+  "tokensWithPromise": 48,
+  "promises": 75,
+  "holds": 68,
+  "partly": 3,
+  "contradicted": 0,
+  "untied": 3,
+  "unchecked": 1
+}

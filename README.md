@@ -18,6 +18,10 @@ One row per promise.
 
 Every row ends in one of four results: **Holds**, **Contradicted by the chain**, **Partly holds**, or **Cannot be checked from public data**. There is no score. A page with no checkable promise gets "No checkable claims found", which is never shown as a clean result.
 
+## What we found
+
+On 28 and 29 November 2026 we ran Receipts over 543 Solana tokens that list their own website (taken from DexScreener's public search and latest-profile results). 401 pages had readable text and 48 tokens made at least one checkable promise: 75 promises in all. 68 hold, 3 partly hold (the supply is lower than stated because tokens were burned), none is contradicted by the chain, 3 sit on pages that do not name the token, and 1 could not be checked. No real token in this sample broke a promise, so the contradicted reports on the site are test tokens we created on devnet, labelled as such.
+
 ## The promises it checks
 
 | As projects write it | What is read on Solana |

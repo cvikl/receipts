@@ -4,6 +4,7 @@ import { DEMO_PROJECTS } from "@/lib/demo-projects";
 import { PROGRAM_ID } from "@/lib/registry";
 import { firecrawlEnabled } from "@/lib/claims/read";
 import { modelEnabled } from "@/lib/claims/model";
+import census from "@/lib/census.json";
 import { EXAMPLES } from "@/lib/report/examples";
 
 // The page says which reader and spotter this server is running right now, so it is rendered per request.
@@ -30,7 +31,11 @@ export default function Home() {
   const featured = EXAMPLES.reports.find((r) => r.id === EXAMPLES.featured) || EXAMPLES.reports[0] || null;
   const examples: Example[] = EXAMPLES.reports.map((r) => {
     const test = DEMO_PROJECTS.find((p) => p.mint === r.token?.mint);
-    const what = r.counts.contradicted ? `${r.counts.contradicted} contradicted` : `${r.counts.holds} of ${r.claims.length} hold`;
+    const parts: string[] = [];
+    if (r.counts.contradicted) parts.push(`${r.counts.contradicted} contradicted`);
+    if (r.counts.holds) parts.push(r.counts.holds === r.claims.length ? `${r.counts.holds} of ${r.claims.length} hold` : `${r.counts.holds} hold`);
+    if (r.counts.partly) parts.push(`${r.counts.partly} partly ${r.counts.partly === 1 ? "holds" : "hold"}`);
+    const what = parts.join(", ");
     return {
       label: test ? `${test.name}, a test token: ${what}` : `${r.token?.symbol || "Token"}, a real token: ${what}`,
       input: r.input.url || r.token?.mint || "",
@@ -60,6 +65,33 @@ export default function Home() {
         </h1>
         <p className="lede">Every Solana token makes promises. Almost nobody checks them. Receipts quotes each promise word for word and reads the answer from the chain.</p>
       </Checker>
+
+      <section className="frame stats">
+        <dl>
+          <div>
+            <dd>{census.tokens}</dd>
+            <dt>real tokens checked</dt>
+          </div>
+          <div>
+            <dd>{census.promises}</dd>
+            <dt>promises found on their sites</dt>
+          </div>
+          <div>
+            <dd>{census.holds}</dd>
+            <dt>hold</dt>
+          </div>
+          <div>
+            <dd>
+              {census.contradicted}
+              <small>and {census.partly} partly hold</small>
+            </dd>
+            <dt>contradicted by the chain</dt>
+          </div>
+        </dl>
+        <p className="source-line">
+          Sample: {census.tokens} Solana tokens that list their own website, taken from DexScreener&apos;s public search and latest-profile results on 28 and 29 November 2026. Each site was rendered once and read for the seven kinds of promise: {census.pagesWithText} pages had readable text and {census.tokensWithPromise} tokens made at least one promise. Their accounts were read from mainnet on {census.date}. {census.untied} more promises sit on pages that do not name the token and are not counted either way. No real token in this sample broke a promise, so the contradicted report on this page is a test token we made, and it is labelled as one.
+        </p>
+      </section>
 
       <section className="frame sec" id="how">
         <div className="sec-head">
