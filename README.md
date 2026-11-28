@@ -26,7 +26,7 @@ The benchmark models the on-chain registry as a set of anchored roots so that it
 ## For the judge
 
 1. Open the demo and press **Replay a real run**. One question over the GDPR articles, the answer with its source, the receipt anchored on devnet, then the same check on a copy where 72 hours was changed to 96.
-2. Press **Check both copies against devnet now**. Your browser re-hashes both copies and reads the chain itself. The untouched copy is found. The edited copy leads to an address with nothing in it.
+2. Press **Check both on devnet now**. Your browser re-hashes both copies and reads the chain itself. The untouched copy is found. The edited copy leads to an address with nothing in it.
 3. Open **Change a word yourself**, edit any cited paragraph and press Verify.
 
 To run everything locally: `npm install && npm test && npm run bench && npm run dev`.

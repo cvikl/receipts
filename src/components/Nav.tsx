@@ -9,9 +9,6 @@ export function Nav() {
   const path = usePathname();
   return (
     <nav className="nav" aria-label="Main">
-      <Link href="/" aria-current={path === "/" ? "page" : undefined}>
-        Recorded run
-      </Link>
       <Link href="/verify" aria-current={path?.startsWith("/verify") ? "page" : undefined}>
         Verifier
       </Link>

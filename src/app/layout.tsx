@@ -10,7 +10,7 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variabl
 
 export const metadata: Metadata = {
   title: "Provenance Receipts",
-  description: "Every AI answer gets a receipt on Solana that proves which passages it was drawn from, so a lawyer or auditor can check it later.",
+  description: "Every AI answer gets a receipt on Solana that proves which passages it cited, so a lawyer or auditor can check it later.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -33,8 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="foot">
           <div className="foot-in">
-            <span>Open source, MIT licence. Devnet only: no real funds are used.</span>
-            <span>The GDPR text is public law, unchanged from legislation.gov.uk. The contract pack is invented.</span>
+            <span>MIT licence. Devnet only, no real funds. GDPR text from legislation.gov.uk.</span>
           </div>
         </footer>
       </body>

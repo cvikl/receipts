@@ -23,7 +23,7 @@ export function MerkleTree({ leaves, badLeaves }: Props) {
   }
   const drawLevel = new Map<N, number>();
   levels.forEach((level, li) => level.forEach((n) => { if (!drawLevel.has(n)) drawLevel.set(n, li); }));
-  const W = 640;
+  const W = 520;
   const rowH = 58;
   const H = levels.length * rowH + 16;
   const pos = (lvl: number, n: N) => {

@@ -28,36 +28,51 @@ const set = DOCUMENT_SETS.find((s) => s.id === run.set)!;
 const cited = set.documents.find((d) => d.id === run.tampered.edit.docId)!;
 const tamperedDocs = set.documents.map((d) => (d.id === cited.id ? { ...d, text: d.text.replace(run.tampered.edit.from, run.tampered.edit.to) } : d));
 
-/** The sentence around the edited words, cut at word boundaries. */
-function excerpt(text: string, needle: string): [string, string, string] {
-  const i = text.indexOf(needle);
-  const start = Math.max(0, text.lastIndexOf(" ", Math.max(0, i - 70)));
-  const endAt = text.indexOf(" ", i + needle.length + 78);
-  const end = endAt < 0 ? text.length : endAt;
-  return [`${start > 0 ? "… " : ""}${text.slice(start, i).trimStart()}`, needle, `${text.slice(i + needle.length, end)}${end < text.length ? " …" : ""}`];
+/** The words that differ between the two versions of the edit, with what both share on each side. */
+function changed(from: string, to: string): { lead: string; a: string; b: string } {
+  const x = from.split(" ");
+  const y = to.split(" ");
+  let head = 0;
+  while (head < x.length && head < y.length && x[head] === y[head]) head++;
+  let tail = 0;
+  while (tail < x.length - head && tail < y.length - head && x[x.length - 1 - tail] === y[y.length - 1 - tail]) tail++;
+  const lead = x.slice(0, head).join(" ");
+  return { lead: lead ? `${lead} ` : "", a: x.slice(head, x.length - tail).join(" "), b: y.slice(head, y.length - tail).join(" ") };
 }
-const before = excerpt(cited.text, run.tampered.edit.from);
-const after = excerpt(tamperedDocs.find((d) => d.id === cited.id)!.text, run.tampered.edit.to);
+/** The clause around the changed words, cut at word boundaries. */
+function excerpt(text: string, at: number, needle: string): [string, string, string] {
+  const start = Math.max(0, text.lastIndexOf(" ", Math.max(0, at - 58)));
+  const endAt = text.indexOf(" ", at + needle.length + 46);
+  const end = endAt < 0 ? text.length : endAt;
+  return [`${start > 0 ? "… " : ""}${text.slice(start, at).trimStart()}`, needle, `${text.slice(at + needle.length, end)}${end < text.length ? " …" : ""}`];
+}
+const diff = changed(run.tampered.edit.from, run.tampered.edit.to);
+const editAt = cited.text.indexOf(run.tampered.edit.from) + diff.lead.length;
+const before = excerpt(cited.text, editAt, diff.a);
+const after = excerpt(tamperedDocs.find((d) => d.id === cited.id)!.text, editAt, diff.b);
 const firstLine = receipt.answer.split("\n")[0].replace(/\s*\[\d+\]$/, "");
-const answerShort = firstLine.length > 190 ? `${firstLine.slice(0, firstLine.lastIndexOf(" ", 186))} …"` : firstLine;
+const answerShort = firstLine.length > 150 ? `${firstLine.slice(0, firstLine.lastIndexOf(" ", 146))} …"` : firstLine;
 const cut = (s: string, n = 6) => `${s.slice(0, n)}…${s.slice(-4)}`;
 const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const two = (n: number) => String(n).padStart(2, "0");
 /** Fixed UTC wording, the same on the server and in the browser. */
 function utc(iso: string): string {
   const d = new Date(iso);
-  const two = (n: number) => String(n).padStart(2, "0");
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`;
+}
+function utcClock(d: Date): string {
+  return `${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())} UTC`;
 }
 const anchoredAt = utc(anchor.anchoredAt ?? run.recordedAt);
 
 const STEPS = [
-  "A question over five articles of the GDPR.",
-  "The answer quotes Article 33 and cites it.",
-  "The cited passages are hashed into one root, anchored on Solana.",
-  "Later, re-hash the article: same root, same address. Valid.",
-  "Now someone changes 72 hours to 96.",
-  "New root, new address, nothing there. Tampered.",
+  "A question about the GDPR.",
+  "The answer quotes Article 33.",
+  "One hash of it all goes on Solana.",
+  "Later: same text, same address. Valid.",
+  "Someone changes 72 hours to 96.",
+  "New text, empty address. Tampered.",
 ];
 const IDLE = STEPS.length;
 
@@ -97,7 +112,7 @@ export default function Home() {
       const bad = verifyOffChain(receipt, tamperedDocs);
       const [l, r] = await Promise.all([checkOnChain(receipt, good.recomputedRoot, connection), checkOnChain(receipt, bad.recomputedRoot, connection)]);
       if (l.status === "error" || r.status === "error") setLive({ error: l.status === "error" ? l.detail : r.detail });
-      else setLive({ left: l.status, right: r.status, at: new Date().toLocaleTimeString() });
+      else setLive({ left: l.status, right: r.status, at: utcClock(new Date()) });
     } catch (err) {
       setLive({ error: err instanceof Error ? err.message : String(err) });
     } finally {
@@ -118,8 +133,7 @@ export default function Home() {
   return (
     <main className="home">
       <div className="notice">
-        <span className="tagpill">Devnet</span>
-        Dev3pack Global Hackathon
+        <span className="tagpill">Dev3pack</span>
         <a href={run.explorer.program} target="_blank" rel="noreferrer">
           The program on Solana
           <svg viewBox="0 0 16 16" aria-hidden>
@@ -133,9 +147,7 @@ export default function Home() {
           Every AI answer gets a receipt. <br />
           Anyone can check it on Solana.
         </h1>
-        <p className="lede">
-          For lawyers and auditors: it proves which passages the answer came from. Change one word in a source and the check fails.
-        </p>
+        <p className="lede">For lawyers and auditors: proof of the exact passages an answer cited.</p>
         <div className="actions">
           <button className="btn primary" onClick={replay}>
             <svg viewBox="0 0 16 16" aria-hidden>
@@ -158,7 +170,7 @@ export default function Home() {
               <i />
             </span>
             <p className={`caption${playing ? " live" : ""}`} aria-live="polite">
-              {playing ? STEPS[step] : "One recorded run. Left: the article as cited. Right: one number changed."}
+              {playing ? STEPS[step] : "Change one word in a source and the check fails."}
             </p>
           </div>
 
@@ -167,7 +179,7 @@ export default function Home() {
               <div className="receipt-title">
                 <h2>Receipt</h2>
                 <span className="kv-inline">
-                  <abbr>Root</abbr>
+                  <abbr>Merkle root</abbr>
                   <span className="mono">{cut(receipt.root, 8)}</span>
                 </span>
               </div>
@@ -219,11 +231,11 @@ export default function Home() {
                 </blockquote>
                 <dl className="rows">
                   <div>
-                    <dt>Root</dt>
+                    <dt>Merkle root</dt>
                     <dd className="mono">{cut(run.clean.root, 8)}</dd>
                   </div>
                   <div>
-                    <dt>Address</dt>
+                    <dt>Receipt account</dt>
                     <dd className="mono">
                       <a href={run.explorer.account} target="_blank" rel="noreferrer">
                         {cut(anchor.receiptAccount!, 8)}
@@ -244,11 +256,11 @@ export default function Home() {
                 </blockquote>
                 <dl className={`rows ${on(5)}`}>
                   <div>
-                    <dt>Root</dt>
+                    <dt>Merkle root</dt>
                     <dd className="mono">{cut(run.tampered.root, 8)}</dd>
                   </div>
                   <div>
-                    <dt>Address</dt>
+                    <dt>Receipt account</dt>
                     <dd className="mono">
                       <a href={`https://explorer.solana.com/address/${run.tampered.address}?cluster=devnet`} target="_blank" rel="noreferrer">
                         {cut(run.tampered.address, 8)}
@@ -264,14 +276,14 @@ export default function Home() {
 
             <footer className="window-foot">
               <button className="btn small" onClick={checkNow} disabled={checking}>
-                {checking ? "Reading devnet" : "Check both copies against devnet now"}
+                {checking ? "Reading devnet" : "Check both on devnet now"}
               </button>
-              {!live && <span className="live">Your browser asks a public Solana node. Our server is not involved.</span>}
+              {!live && <span className="live idle">Asked from your browser, not our server.</span>}
               {live && "error" in live && <span className="live bad">Devnet did not answer: {live.error}. Try again.</span>}
               {live && "left" in live && (
                 <span className="live">
-                  {live.at}: left copy <b>{live.left === "anchored" ? "found on chain" : live.left}</b>, right copy{" "}
-                  <b>{live.right === "not-found" ? "not on chain" : live.right}</b>.
+                  Checked {live.at}: cited copy <b className="found">{live.left === "anchored" ? "found on chain" : live.left}</b>, edited copy{" "}
+                  <b className="absent">{live.right === "not-found" ? "not on chain" : live.right}</b>.
                 </span>
               )}
             </footer>
@@ -289,10 +301,6 @@ export default function Home() {
             <dt>tampered copies rejected</dt>
           </div>
           <div>
-            <dd>{tp.falsePasses}</dd>
-            <dt>false passes</dt>
-          </div>
-          <div>
             <dd>
               {hm.valid}
               <small>of {hm.total}</small>
@@ -302,6 +310,10 @@ export default function Home() {
           <div>
             <dd>{tamperedKinds.length}</dd>
             <dt>kinds of tampering tried</dt>
+          </div>
+          <div>
+            <dd>{bench.receipts}</dd>
+            <dt>receipts tested</dt>
           </div>
         </dl>
         <p className="source-line">
@@ -315,7 +327,7 @@ export default function Home() {
       {open && (
         <section ref={workspace} className="frame sec live-run" aria-label="Try your own question">
           <header className="sec-head">
-            <h2>Try your own question.</h2>
+            <h2>Try your own question</h2>
             <p>Your documents, your question. The answer gets a receipt, anchored on devnet while you watch.</p>
           </header>
           <Workspace />
@@ -324,33 +336,33 @@ export default function Home() {
 
       <section className="frame sec" aria-label="For the judge">
         <header className="sec-head">
-          <h2>Three clicks for a judge.</h2>
+          <h2>Three clicks for a judge</h2>
         </header>
         <ol className="clicks">
           <li>
             <button className="click-title" onClick={replay}>
               Replay a real run
             </button>
-            <span>One answer, its receipt, then the same check on an edited copy.</span>
+            <span>The receipt, then the same check on an edited copy.</span>
           </li>
           <li>
             <a className="click-title" href={run.explorer.tx} target="_blank" rel="noreferrer">
               Open the transaction
             </a>
-            <span>The anchoring call to our program, in Solana Explorer.</span>
+            <span>Our program&apos;s call, in Solana Explorer.</span>
           </li>
           <li>
             <Link className="click-title" href={`/verify?id=${receipt.root.slice(0, 16)}`}>
               Change a word yourself
             </Link>
-            <span>Edit the article in the verifier and watch the verdict flip.</span>
+            <span>Edit the article, watch the verdict flip.</span>
           </li>
         </ol>
       </section>
 
       <section className="frame sec" aria-label="How a receipt is made">
         <header className="sec-head">
-          <h2>Hash the sources. Anchor the root.</h2>
+          <h2>How a receipt is made</h2>
           <p>The address of a receipt is derived from its content, so an edited document leads to an empty address.</p>
         </header>
         <div className="duo code-right">
@@ -359,7 +371,6 @@ export default function Home() {
             <div className="tree-wrap">
               <MerkleTree leaves={receipt.leaves} />
             </div>
-            <p>One leaf for the question, the answer and the model, one per cited document, one per cited passage.</p>
           </figure>
           <figure className="plate">
             <figcaption>Where it lives on Solana</figcaption>
@@ -395,13 +406,13 @@ pub receipt: Account<'info, Receipt>,`}
 
       <section className="frame sec" aria-label="Benchmark by kind of change">
         <header className="sec-head">
-          <h2>{tamperedKinds.length} kinds of tampering. None got through.</h2>
+          <h2>
+            {tamperedKinds.length} kinds of tampering, {harmlessKinds.length} harmless changes
+          </h2>
         </header>
         <div className="duo wide-left">
           <figure className="plate">
-            <figcaption>
-              Tampered: {grouped(tp.rejected)} of {grouped(tp.total)} rejected
-            </figcaption>
+            <figcaption>Must be rejected</figcaption>
             <ul className="kinds two">
               {tamperedKinds.map((k) => (
                 <li key={k.kind}>
@@ -414,9 +425,7 @@ pub receipt: Account<'info, Receipt>,`}
             </ul>
           </figure>
           <figure className="plate">
-            <figcaption>
-              Harmless: {hm.valid} of {hm.total} still valid
-            </figcaption>
+            <figcaption>Must stay valid</figcaption>
             <ul className="kinds">
               {harmlessKinds.map((k) => (
                 <li key={k.kind}>
@@ -433,13 +442,13 @@ pub receipt: Account<'info, Receipt>,`}
 
       <section className="frame sec" aria-label="Built on Solana">
         <header className="sec-head">
-          <h2>What Solana does here.</h2>
+          <h2>What Solana does here</h2>
         </header>
         <dl className="spec">
           <div>
             <dt>Program</dt>
             <dd>
-              An Anchor program with two instructions, <code>anchor_receipt</code> and <code>revoke_receipt</code>.
+              An Anchor program: <code>anchor_receipt</code>, <code>revoke_receipt</code>.
             </dd>
             <dd className="mono">
               <a href={run.explorer.program} target="_blank" rel="noreferrer">
@@ -450,7 +459,7 @@ pub receipt: Account<'info, Receipt>,`}
           <div>
             <dt>Address</dt>
             <dd>
-              A program derived address from <code>[&quot;receipt&quot;, publisher, root]</code>. The content is the lookup key.
+              The PDA of <code>[&quot;receipt&quot;, publisher, root]</code>: the content is the lookup key.
             </dd>
             <dd className="mono">
               <a href={run.explorer.account} target="_blank" rel="noreferrer">
@@ -461,7 +470,7 @@ pub receipt: Account<'info, Receipt>,`}
           <div>
             <dt>Check</dt>
             <dd>
-              The browser calls <code>getAccountInfo</code> on a public RPC node. Our server is not asked.
+              <code>getAccountInfo</code> from the browser, on a public RPC node.
             </dd>
             <dd className="mono">
               <a href={`${REPO}/blob/HEAD/src/lib/solana.ts`} target="_blank" rel="noreferrer">
@@ -471,7 +480,7 @@ pub receipt: Account<'info, Receipt>,`}
           </div>
           <div>
             <dt>Fallback</dt>
-            <dd>The Memo program, where the registry is not deployed.</dd>
+            <dd>The Memo program, on clusters without our program.</dd>
             <dd className="mono" />
           </div>
         </dl>
@@ -480,11 +489,20 @@ pub receipt: Account<'info, Receipt>,`}
       <section className="frame sec ends">
         <div>
           <h2>Limits</h2>
-          <p>
-            A receipt proves that an answer cited these exact passages and that they have not changed since. It does not prove the answer is right, or that the
-            model used the passages rather than only citing them. The benchmark checks the hashing and the lookup rule offline; the recorded run is the same
-            check against the live program. This is a hackathon build on devnet, with a single publisher key and no audit.
-          </p>
+          <dl className="limits">
+            <div>
+              <dt>Proves</dt>
+              <dd>The answer cited these exact passages, unchanged since.</dd>
+            </div>
+            <div>
+              <dt>Does not prove</dt>
+              <dd>That the answer is right, or that the model used them.</dd>
+            </div>
+            <div>
+              <dt>Build</dt>
+              <dd>Devnet, one publisher key, no audit. The benchmark runs offline.</dd>
+            </div>
+          </dl>
         </div>
         <div>
           <h2>Team</h2>
