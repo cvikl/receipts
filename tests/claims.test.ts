@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { pointersFromModel } from "@/lib/claims/model";
-import { htmlToText, markdownToText, publicUrl } from "@/lib/claims/read";
+import { htmlToText, markdownToText, metadataUrls, publicUrl } from "@/lib/claims/read";
 import { cut, locate, spotAll, spotWithPatterns } from "@/lib/claims/spot";
 import { CLAIM_TYPES, RESULT_LABEL, type Source } from "@/lib/claims/types";
 
@@ -146,6 +146,15 @@ describe("reading pages", () => {
     expect(text).toContain("Mint renounced");
     expect(text).toContain("0% tax & no fees");
     expect(text).not.toContain("var a");
+  });
+
+  it("an IPFS metadata link is tried on live gateways, whatever gateway the token named", () => {
+    const cid = "QmSAEv2X4hvnU3gvjrzBFdxDJgBru3k33JrnZpc75Kiqdo";
+    for (const uri of [`https://cf-ipfs.com/ipfs/${cid}`, `ipfs://${cid}`, `https://ipfs.io/ipfs/${cid}`]) {
+      expect(metadataUrls(uri)[0]).toBe(`https://ipfs.io/ipfs/${cid}`);
+      expect(metadataUrls(uri).length).toBeGreaterThan(1);
+    }
+    expect(metadataUrls("https://arweave.net/abc")).toEqual(["https://arweave.net/abc"]);
   });
 
   it("only public web addresses are read", () => {

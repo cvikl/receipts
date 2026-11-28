@@ -168,25 +168,36 @@ export async function readSite(raw: string, extra = 3): Promise<{ sources: Sourc
   return { sources, rawText };
 }
 
+const IPFS_GATEWAYS = ["https://ipfs.io/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://dweb.link/ipfs/"];
+
+/** The addresses to try for a metadata link. IPFS content is the same on every gateway, and gateways come and go. */
+export function metadataUrls(uri: string): string[] {
+  const cid = uri.match(/^ipfs:\/\/(?:ipfs\/)?(.+)$/)?.[1] || uri.match(/\/ipfs\/([A-Za-z0-9]{40,}(?:\/[^?#]*)?)/)?.[1];
+  if (cid) return IPFS_GATEWAYS.map((g) => g + cid);
+  return [uri.replace(/^ar:\/\//, "https://arweave.net/")];
+}
+
 /** The token's own description, from the JSON file its on-chain metadata points to. */
 export async function readTokenDescription(uri: string): Promise<{ source: Source | null; website: string | null }> {
-  const gateway = uri.replace(/^ipfs:\/\//, "https://ipfs.io/ipfs/").replace(/^ar:\/\//, "https://arweave.net/");
-  const url = publicUrl(gateway);
-  if (!url) return { source: null, website: null };
-  try {
-    const res = await fetch(url.toString(), { signal: AbortSignal.timeout(12_000), headers: { accept: "application/json" } });
-    if (!res.ok) return { source: null, website: null };
-    const json = JSON.parse((await res.text()).slice(0, 200_000)) as Record<string, unknown>;
-    const pick = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
-    const ext = (json.extensions || {}) as Record<string, unknown>;
-    const website = pick(json.website) || pick(json.external_url) || pick(ext.website) || null;
-    const description = pick(json.description);
-    if (!description) return { source: null, website };
-    return {
-      source: { url: url.toString(), kind: "token description", reader: "chain metadata", title: pick(json.name) || "Token description", text: description.slice(0, 8000) },
-      website,
-    };
-  } catch {
-    return { source: null, website: null };
+  for (const candidate of metadataUrls(uri)) {
+    const url = publicUrl(candidate);
+    if (!url) continue;
+    try {
+      const res = await fetch(url.toString(), { signal: AbortSignal.timeout(8_000), headers: { accept: "application/json" } });
+      if (!res.ok) continue;
+      const json = JSON.parse((await res.text()).slice(0, 200_000)) as Record<string, unknown>;
+      const pick = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+      const ext = (json.extensions || {}) as Record<string, unknown>;
+      const website = pick(json.website) || pick(json.external_url) || pick(ext.website) || null;
+      const description = pick(json.description);
+      if (!description) return { source: null, website };
+      return {
+        source: { url: url.toString(), kind: "token description", reader: "chain metadata", title: pick(json.name) || "Token description", text: description.slice(0, 8000) },
+        website,
+      };
+    } catch {
+      // try the next gateway
+    }
   }
+  return { source: null, website: null };
 }
