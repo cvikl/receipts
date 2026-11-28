@@ -25,6 +25,16 @@ export function Checker({ initial, examples, children }: { initial: Report | nul
     return () => clearInterval(t);
   }, [busy]);
 
+  // /?check=<link> runs a check straight away (used by the test project pages).
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("check");
+    if (wanted) {
+      setValue(wanted);
+      run(wanted);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Claims appear one by one: the words first, then the chain's answer.
   useEffect(() => {
     if (revealed === undefined || !report) return;

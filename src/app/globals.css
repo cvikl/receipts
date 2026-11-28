@@ -403,7 +403,7 @@ table.leaves td.h { width: 120px; }
 .empty { border-block: 1px solid var(--rule-strong); padding: 28px 0; }
 .empty-title { font-family: var(--font-serif), Georgia, serif; font-size: clamp(1.4rem, 2.4vw, 1.8rem); line-height: 1.15; }
 .empty p + p { margin-top: 8px; color: var(--muted); max-width: 60ch; }
-.report-note { margin-top: 14px; font-size: 14.5px; color: var(--muted); }
+.report-note { margin: 0 0 16px; padding: 10px 14px; border-radius: var(--r-ctl); background: var(--warn-soft); color: var(--warn); font-size: 14.5px; }
 
 .rootbox { margin-top: 22px; padding: 18px 20px 16px; border: 1px solid var(--rule); border-radius: var(--r-ctl); background: rgba(255, 255, 255, 0.6); }
 .rootbox h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 600; }
@@ -495,3 +495,12 @@ table.leaves td.h { width: 120px; }
   .stage .on, .stage .off, .btn, .notice svg { transition: none; }
   .stamp.press { animation: none; }
 }
+
+/* ---------- test project pages (devnet test tokens) ---------- */
+.testpage { padding-block: 34px 84px; max-width: 760px; }
+.testpage-flag { padding: 10px 14px; border-radius: var(--r-ctl); background: var(--warn-soft); color: var(--warn); font-size: 14.5px; margin-bottom: 30px; }
+.testpage h1 { font-family: var(--font-serif), Georgia, serif; font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -0.02em; }
+.testpage .lede { margin: 12px 0 0; }
+.testpage ul { margin: 26px 0; padding-left: 20px; font-size: 18px; line-height: 1.7; }
+.testpage p.mono { margin-top: 6px; color: var(--muted); }
+.testpage p:last-child { margin-top: 26px; }

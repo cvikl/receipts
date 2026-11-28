@@ -32,6 +32,20 @@ describe("a settled report", () => {
     expect(tax.quote).toBe("0% tax on every buy and sell.");
   });
 
+  it("a promise on a page that does not name the token is never reported as contradicted", () => {
+    const facts = { mint: bern, metaplex: null, program: null };
+    const [loose] = settle([claim("zero_tax", "0% tax on every buy and sell.")], facts, "mainnet", 1, false);
+    expect(loose.result).toBe("unchecked");
+    expect(loose.resultLabel).toBe("Cannot be checked from public data");
+    expect(loose.chainSays).toMatch(/does not name this token's address.*transfer fee/);
+    expect(loose.rawValue).toMatch(/transferFeeBasisPoints/); // the chain value is still shown
+    // The token's own on-chain description is always about this token.
+    const own = { ...claim("zero_tax", "0% tax."), sourceKind: "token description" as const };
+    expect(settle([own], facts, "mainnet", 1, false)[0].result).toBe("contradicted");
+    // A promise that holds on this mint stays as it is.
+    expect(settle([claim("freeze_revoked", "Freeze revoked.")], { ...facts, mint: { ...bern, freezeAuthority: null } }, "mainnet", 1, false)[0].result).toBe("holds");
+  });
+
   it("one input box takes a link, a token address, or both", () => {
     expect(parseInput({ input: `https://example.org ${bern.address}` })).toEqual({ url: "https://example.org", mint: bern.address, program: null });
     expect(parseInput({ input: bern.address })).toEqual({ url: null, mint: bern.address, program: null });
@@ -99,7 +113,7 @@ describe("the Merkle root of a report", () => {
 
 describe("words the product never uses", () => {
   // Bernard's rule: never "scam", "rug" or "safe" anywhere in the UI. Also never "fraud" or "false".
-  const banned = /\b(scam\w*|rug\w*|safe|safu|fraud\w*|false)\b/i;
+  const banned = /\b(scam\w*|rug\w*|safe|safu|fraud\w*)\b/i;
   const files: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
@@ -114,10 +128,12 @@ describe("words the product never uses", () => {
 
   it("no UI text, result text or agent text contains them", () => {
     for (const file of files) {
-      // Comments and code keywords are not UI text: strip them, and `false` used as a literal value.
-      const text = readFileSync(file, "utf8")
-        .replace(/^\s*(\/\/|\*|\/\*).*$/gm, "").replace(/\b(?:=== |!== |: |= |\(|return |\? |, )false\b/g, "").replace(/isError: false|listChanged: false|spellCheck=\{false\}|additionalProperties: false/g, "");
-      const hit = text.match(banned);
+      // Only the words a reader or an agent can see: string literals and JSX text, not code.
+      const source = readFileSync(file, "utf8").replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+      const text = (source.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|>[^<>{}]+</g) || []).join("\n");
+      // "false" is a code word too, so it is only looked for inside quoted strings.
+      const quoted = (source.match(/"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) || []).join("\n");
+      const hit = text.match(banned) || quoted.match(/\bfalse\b/i);
       expect(hit ? `${path.relative(process.cwd(), file)}: "${hit[0]}"` : "").toBe("");
     }
   });

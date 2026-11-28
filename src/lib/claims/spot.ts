@@ -6,6 +6,7 @@ type Pattern = { type: ClaimType; re: RegExp; value?: (m: RegExpMatchArray) => s
 
 // A unit only counts when it is a whole word: "1,000,000,000 MOONPUP" has no unit.
 const NUM = String.raw`(\d[\d,._ ]*\d|\d)(?:\s*(thousand|million|billion|trillion|mm|bn|k|m|b|t)\b)?`;
+const BIG = String.raw`(?:(\d[\d,._ ]*\d|\d)\s*(thousand|million|billion|trillion|mm|bn|k|m|b|t)\b|(\d{1,3}(?:[,._ ]\d{3}){2,}|\d{7,}))`;
 const DONE = String.raw`(renounced|revoked|disabled|removed|burn(?:ed|t)|destroyed|null(?:ed)?|off)`;
 const IS = String.raw`(?:\s+(?:is|are|was|were|has\s+been|have\s+been|have|has|got))?`;
 
@@ -27,17 +28,19 @@ const PATTERNS: Pattern[] = [
   { type: "freeze_revoked", re: /\b(?:renounced|revoked|disabled|no)\s+freeze(?:\s+authority)?\b/i },
   { type: "freeze_revoked", re: /\b(?:can(?:not|'t|’t)|unable\s+to|no\s+one\s+can|nobody\s+can)\s+freeze\b/i },
 
+  // A supply figure is a large number: at least seven digits, or a number with a unit word.
+  // It must follow "total supply" directly ("Total supply: 1,000,000,000"), so that
+  // "5% of total supply · 5 future unlocks" is not read as a supply of 5.
   {
     type: "total_supply",
-    re: new RegExp(String.raw`\b(?:total|max(?:imum)?|fixed|token)\s+supply\b[^.\n\d]{0,24}?${NUM}(?![\d%])`, "i"),
-    value: (m) => `${m[1]} ${m[2] || ""}`.trim(),
+    re: new RegExp(String.raw`\b(?:total|max(?:imum)?|fixed|token)\s+supply\s*(?:(?:is|of|at|capped\s+at|:|=|-|–|—)\s*)?${BIG}(?![\d%])`, "i"),
+    value: (m) => `${m[1] || m[3]} ${m[2] || ""}`.trim(),
   },
   {
     type: "total_supply",
-    re: new RegExp(String.raw`${NUM}\s+(?:total|max(?:imum)?|fixed)\s+supply\b`, "i"),
-    value: (m) => `${m[1]} ${m[2] || ""}`.trim(),
+    re: new RegExp(String.raw`(?<![\d.,%])${BIG}\s+(?:total|max(?:imum)?|fixed)\s+supply\b`, "i"),
+    value: (m) => `${m[1] || m[3]} ${m[2] || ""}`.trim(),
   },
-
 
   { type: "zero_tax", re: /\b(?:0|zero|no)\s?%?\s*(?:buy|sell|transfer|transaction|trading)?\s*(?:(?:\/|and|&)\s*(?:buy|sell)\s*)?tax(?:es)?\b/i },
   { type: "zero_tax", re: /\btax(?:es)?\s*:?\s*(?:0\s?%|0\s?\/\s?0|zero|none)/i },

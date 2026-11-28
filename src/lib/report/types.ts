@@ -60,6 +60,9 @@ export type Report = {
   anchorNote: string;
   /** How the claims were spotted on the pages. */
   spotter: "model" | "patterns";
+  /** True when a page that was read names this token's address. Null when no page was read. */
+  pageNamesToken: boolean | null;
+  otherTokensNamed: string[];
   notes: string[];
   testToken: boolean;
 };

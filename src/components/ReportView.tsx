@@ -109,6 +109,8 @@ export function ReportView({ report, revealed, children }: { report: Report; rev
         </dl>
       </header>
 
+      {report.notes.length > 0 ? <p className="report-note">{report.notes.join(" ")}</p> : null}
+
       {report.status === "claims" ? (
         <div className="claims">
           <div className="claims-head" aria-hidden>
@@ -130,8 +132,6 @@ export function ReportView({ report, revealed, children }: { report: Report; rev
         </div>
       )}
 
-      {report.notes.length > 0 ? <p className="report-note">{report.notes.join(" ")}</p> : null}
-
       {children}
 
       <footer className="report-foot">
@@ -151,7 +151,7 @@ export function ReportView({ report, revealed, children }: { report: Report; rev
           .
         </p>
         <p>
-          {report.spotter === "model" ? "A language model pointed at each sentence." : "Fixed patterns pointed at each sentence."} Every quote was then cut from the page text by code, and every result comes from an account read at the slot shown. This is a record of what was said and what the chain shows. It is not advice and not a risk score.
+          {report.spotter === "model" ? "A language model pointed at each sentence." : "Fixed patterns pointed at each sentence."} Every quote was then cut from the page text by code, and every result comes from an account read at the slot shown. This is a record of what was said and what the chain shows. It is not advice.
         </p>
       </footer>
     </div>

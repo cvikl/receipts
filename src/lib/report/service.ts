@@ -53,6 +53,8 @@ export function forAgent(report: Report, origin: string) {
         ? `${report.claims.length} checkable claims: ${holds} hold, ${contradicted} contradicted by the chain, ${partly} partly hold, ${unchecked} cannot be checked from public data.`
         : report.statusText,
     any_contradicted: contradicted > 0,
+    page_names_this_token: report.pageNamesToken,
+    notes: report.notes,
     claims: report.claims.map((c) => ({
       claim: c.label,
       they_said: c.quote,
@@ -67,6 +69,6 @@ export function forAgent(report: Report, origin: string) {
     report_root: report.root,
     root_on_solana: report.anchor ? { cluster: report.anchor.cluster, transaction: report.anchor.explorerTx, account: report.anchor.account } : null,
     report_url: `${origin}/r/${report.id}`,
-    note: "A record of what was said and what the chain shows at the slot named. Not an endorsement and not a risk score.",
+    note: "A record of what was said and what the chain shows at the slot named. Not an endorsement and not advice.",
   };
 }

@@ -28,9 +28,20 @@ export function parseInput(raw: CheckInput): { url: string | null; mint: string 
 }
 
 /** Settles spotted claims against gathered facts. Pure: the same inputs give the same claims. */
-export function settle(claims: Claim[], facts: Facts, cluster: Cluster, slot: number): ReportClaim[] {
+export function settle(claims: Claim[], facts: Facts, cluster: Cluster, slot: number, pageNamesToken = true): ReportClaim[] {
   return claims.map((claim, i) => {
-    const verdict = CHECKS[claim.type](claim, facts);
+    let verdict = CHECKS[claim.type](claim, facts);
+    // A promise on a page that does not name this token's address cannot be tied to this mint
+    // (it may describe a version on another chain, or another token). Such a promise is never
+    // reported as contradicted: the chain value is shown, and the row says why it is not settled.
+    const tied = pageNamesToken || claim.sourceKind === "token description" || claim.type === "immutable_program";
+    if (!tied && (verdict.result === "contradicted" || verdict.result === "partly")) {
+      verdict = {
+        ...verdict,
+        result: "unchecked",
+        chainSays: `The page does not name this token's address, so this promise cannot be tied to this mint. On this mint: ${verdict.chainSays.charAt(0).toLowerCase()}${verdict.chainSays.slice(1)}`,
+      };
+    }
     return {
       id: `c${i + 1}`,
       type: claim.type,
@@ -147,7 +158,18 @@ export async function buildReport(raw: CheckInput, options: BuildOptions = {}): 
 
   // 6. Settle each claim with plain code.
   const facts: Facts = { mint: chain.mint, metaplex: chain.metaplex, program: chain.program };
-  const claims = settle(spotted.claims, facts, cluster, chain.slot);
+  // Does a page that was read name this token's address, in its text or its links?
+  const siteRead = sources.some((x) => x.kind !== "token description");
+  const pageNamesToken = mint && siteRead ? rawText.includes(mint) : null;
+  let otherTokensNamed: string[] = [];
+  if (pageNamesToken === false) {
+    const others = addressCandidates(rawText).filter((a) => a !== mint);
+    otherTokensNamed = others.length ? (await classify(cluster, others).catch(() => ({ mints: [], programs: [] }))).mints.slice(0, 3) : [];
+    notes.push(
+      `The pages read do not name this token's address${otherTokensNamed.length ? ` (they name ${otherTokensNamed.map((a) => `${a.slice(0, 4)}…${a.slice(-4)}`).join(", ")})` : ""}. Their promises may describe another token, so none of them is reported as contradicted.`,
+    );
+  }
+  const claims = settle(spotted.claims, facts, cluster, chain.slot, pageNamesToken !== false);
   const counts: Record<Result, number> = { holds: 0, contradicted: 0, partly: 0, unchecked: 0 };
   for (const c of claims) counts[c.result]++;
 
@@ -212,6 +234,8 @@ export async function buildReport(raw: CheckInput, options: BuildOptions = {}): 
     anchor,
     anchorNote,
     spotter: spotted.spotter,
+    pageNamesToken,
+    otherTokensNamed,
     notes,
     testToken: cluster === "devnet",
   };

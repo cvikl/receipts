@@ -32,6 +32,15 @@ describe("pattern spotter", () => {
     expect(claims.find((c) => c.type === "total_supply")!.value).toBe("1,000,000,000");
   });
 
+  it("a share of the supply is not a supply figure", () => {
+    expect(spotWithPatterns("5% OF TOTAL SUPPLY · 5 FUTURE UNLOCKS · VIA STREAMFLOW")).toEqual([]);
+    expect(spotWithPatterns("Team holds 10% of total supply.")).toEqual([]);
+    expect(spotWithPatterns("Total supply: 1B")[0].value).toBe("1 B");
+    expect(spotWithPatterns("Max supply is 21 million")[0].value).toBe("21 million");
+    expect(spotWithPatterns("1,000,000,000 total supply")[0].value).toBe("1,000,000,000");
+    expect(spotWithPatterns("Total Supply 420690000000")[0].value).toBe("420690000000");
+  });
+
   it("skips questions, plans and negations", () => {
     expect(spotWithPatterns("Is the mint renounced?")).toEqual([]);
     expect(spotWithPatterns("We will burn the mint authority soon.")).toEqual([]);

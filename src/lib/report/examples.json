@@ -1,1 +1,161 @@
-{ "featured": null, "reports": [] }
+{
+ "featured": "259cde22bc595a77",
+ "reports": [
+  {
+   "id": "259cde22bc595a77",
+   "version": 1,
+   "createdAt": "2026-11-28T23:00:40.950Z",
+   "input": {
+    "url": "https://seal.army/",
+    "mint": "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+    "program": null
+   },
+   "cluster": "mainnet",
+   "slot": 475130711,
+   "token": {
+    "mint": "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+    "name": "ARMY",
+    "symbol": "ARMY",
+    "program": "token-2022",
+    "explorerUrl": "https://solscan.io/account/ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh"
+   },
+   "projectProgram": null,
+   "sources": [
+    {
+     "url": "https://seal.army/",
+     "kind": "website",
+     "reader": "fetch",
+     "title": "seal.army \u00b7 fair trenching",
+     "chars": 39450
+    },
+    {
+     "url": "https://gateway.pinata.cloud/ipfs/bafkreic55732fohnljy4p24ewmo5akg3r5odakowdrjmprjhkyk76csadu",
+     "kind": "token description",
+     "reader": "chain metadata",
+     "title": "ARMY",
+     "chars": 46
+    }
+   ],
+   "claims": [
+    {
+     "id": "c1",
+     "type": "metadata_locked",
+     "label": "Metadata locked",
+     "quote": "metadata is immutable after minting: check them twice.",
+     "sourceUrl": "https://seal.army/",
+     "sourceKind": "website",
+     "result": "holds",
+     "resultLabel": "Holds",
+     "chainSays": "The metadata has no update authority. The token's name, symbol and image cannot change.",
+     "rawValue": "metadata updateAuthority: null",
+     "reads": "The mutable flag on the token's metadata",
+     "account": "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "accountLabel": "Mint account",
+     "explorerUrl": "https://solscan.io/account/ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "slot": 475130711
+    },
+    {
+     "id": "c2",
+     "type": "mint_renounced",
+     "label": "Mint renounced",
+     "quote": "Token Token-2022, 1,000,000,000 supply, 6 decimals, no transfer tax, minting disabled, metadata immutable (image + metadata on IPFS), address ends in SEAL",
+     "sourceUrl": "https://seal.army/",
+     "sourceKind": "website",
+     "result": "holds",
+     "resultLabel": "Holds",
+     "chainSays": "The mint authority is empty. Nobody can create new tokens.",
+     "rawValue": "mintAuthority: null",
+     "reads": "The mint authority on the token's mint account",
+     "account": "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "accountLabel": "Mint account",
+     "explorerUrl": "https://solscan.io/account/ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "slot": 475130711
+    },
+    {
+     "id": "c3",
+     "type": "zero_tax",
+     "label": "No tax",
+     "quote": "Token Token-2022, 1,000,000,000 supply, 6 decimals, no transfer tax, minting disabled, metadata immutable (image + metadata on IPFS), address ends in SEAL",
+     "sourceUrl": "https://seal.army/",
+     "sourceKind": "website",
+     "result": "holds",
+     "resultLabel": "Holds",
+     "chainSays": "The mint has no Token-2022 transfer fee extension. Transfers move the full amount.",
+     "rawValue": "TransferFeeConfig: not present",
+     "reads": "The Token-2022 transfer fee on the mint account",
+     "account": "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "accountLabel": "Mint account",
+     "explorerUrl": "https://solscan.io/account/ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "slot": 475130711
+    },
+    {
+     "id": "c4",
+     "type": "freeze_revoked",
+     "label": "Freeze authority revoked",
+     "quote": "The token is a Token-2022 with 1,000,000,000 supply (6 decimals), metadata on chain and immutable (nobody can change name, image or links after minting); the image and metadata file are stored on IPFS , minting disabled, no freeze, no transfer tax .",
+     "sourceUrl": "https://seal.army/",
+     "sourceKind": "website",
+     "result": "holds",
+     "resultLabel": "Holds",
+     "chainSays": "The freeze authority is empty. Nobody can freeze a holder's tokens.",
+     "rawValue": "freezeAuthority: null",
+     "reads": "The freeze authority on the token's mint account",
+     "account": "ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "accountLabel": "Mint account",
+     "explorerUrl": "https://solscan.io/account/ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh",
+     "slot": 475130711
+    }
+   ],
+   "counts": {
+    "holds": 4,
+    "contradicted": 0,
+    "partly": 0,
+    "unchecked": 0
+   },
+   "status": "claims",
+   "statusText": "4 checkable claims found.",
+   "leaves": [
+    {
+     "kind": "report",
+     "preimage": "{\"cluster\":\"mainnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://seal.army/\",\"mint\":\"ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh\",\"slot\":475130711,\"status\":\"claims\"}",
+     "hash": "a83014c9d97f1c46e2436cce1d54ae631361a863956978ae02f842973c200637"
+    },
+    {
+     "kind": "claim",
+     "preimage": "{\"account\":\"ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh\",\"chainValue\":\"metadata updateAuthority: null\",\"claimType\":\"metadata_locked\",\"kind\":\"claim\",\"quote\":\"metadata is immutable after minting: check them twice.\",\"result\":\"holds\",\"slot\":475130711,\"source\":\"https://seal.army/\"}",
+     "hash": "04fa7637b59de78d6291bb2babd86ca6484f3e9ba1d4f82bfbf08791b42891cc"
+    },
+    {
+     "kind": "claim",
+     "preimage": "{\"account\":\"ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh\",\"chainValue\":\"mintAuthority: null\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"Token Token-2022, 1,000,000,000 supply, 6 decimals, no transfer tax, minting disabled, metadata immutable (image + metadata on IPFS), address ends in SEAL\",\"result\":\"holds\",\"slot\":475130711,\"source\":\"https://seal.army/\"}",
+     "hash": "b9e13acb7674f9f20de3a00d7adad2c893f9ca6cdf764629819b7cc866349b71"
+    },
+    {
+     "kind": "claim",
+     "preimage": "{\"account\":\"ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh\",\"chainValue\":\"TransferFeeConfig: not present\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"Token Token-2022, 1,000,000,000 supply, 6 decimals, no transfer tax, minting disabled, metadata immutable (image + metadata on IPFS), address ends in SEAL\",\"result\":\"holds\",\"slot\":475130711,\"source\":\"https://seal.army/\"}",
+     "hash": "6eee17499f93b919391b32884a74bad5609a2f8cfb556d229b5119c500a16c5a"
+    },
+    {
+     "kind": "claim",
+     "preimage": "{\"account\":\"ARMYxiiNbzToMCrhH6dNE5rb5oq2v8iGZUx6uHfcopQh\",\"chainValue\":\"freezeAuthority: null\",\"claimType\":\"freeze_revoked\",\"kind\":\"claim\",\"quote\":\"The token is a Token-2022 with 1,000,000,000 supply (6 decimals), metadata on chain and immutable (nobody can change name, image or links after minting); the image and metadata file are stored on IPFS , minting disabled, no freeze, no transfer tax .\",\"result\":\"holds\",\"slot\":475130711,\"source\":\"https://seal.army/\"}",
+     "hash": "145cc8bca1947877c9cee3aa113518875074588e4c0559e60ee7e7b76b4e2e70"
+    }
+   ],
+   "root": "ebef52b261b02dc77a278b0722459142ef30398e863d1e391a75a0efeffe583e",
+   "anchor": {
+    "cluster": "devnet",
+    "program": "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb",
+    "publisher": "5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z",
+    "account": "Z7UWeNUteEccHUU2pymgVWFg13GNvtbNB2hQmh111Z8",
+    "signature": "5g7UN8fVrKXU7zZkDvcGoWXkGTqiJ8fcYuRcFqsAkW7fXWg18muEUneZeTnKnheSEX93zya8QYLEEeGAtgUmU28w",
+    "slot": 527385466,
+    "explorerTx": "https://solscan.io/tx/5g7UN8fVrKXU7zZkDvcGoWXkGTqiJ8fcYuRcFqsAkW7fXWg18muEUneZeTnKnheSEX93zya8QYLEEeGAtgUmU28w?cluster=devnet",
+    "explorerAccount": "https://solscan.io/account/Z7UWeNUteEccHUU2pymgVWFg13GNvtbNB2hQmh111Z8?cluster=devnet"
+   },
+   "anchorNote": "",
+   "spotter": "patterns",
+   "notes": [],
+   "testToken": false
+  }
+ ]
+}
