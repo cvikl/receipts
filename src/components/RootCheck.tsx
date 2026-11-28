@@ -42,7 +42,7 @@ export function RootCheck({ report }: { report: Report }) {
     <section className="rootbox" data-rootbox>
       <h4>This report on Solana</h4>
       <p>
-        The quote, claim type, chain value, account and slot of every row are hashed into one Merkle root, and the root is written to our program on Solana devnet. Change a word in this report and the root no longer matches.
+        The quote, claim type, chain value, account and slot of every row are hashed into one Merkle root, and the root is written to our program on Solana devnet. Change a quote, a result or a chain value and the root no longer matches.
       </p>
       <dl className="read">
         <div>

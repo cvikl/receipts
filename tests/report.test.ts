@@ -46,6 +46,11 @@ describe("a settled report", () => {
     expect(settle([claim("freeze_revoked", "Freeze revoked.")], { ...facts, mint: { ...bern, freezeAuthority: null } }, "mainnet", 1, false)[0].result).toBe("holds");
   });
 
+  it("a sentence that also mentions liquidity says that liquidity is not checked", () => {
+    const [row] = settle([claim("zero_tax", "0/0 tax and locked liquidity.")], { mint: { ...bern, transferFee: undefined }, metaplex: null, program: null }, "mainnet", 1);
+    expect(row.chainSays).toMatch(/also mentions liquidity, which Receipts does not check/);
+  });
+
   it("one input box takes a link, a token address, or both", () => {
     expect(parseInput({ input: `https://example.org ${bern.address}` })).toEqual({ url: "https://example.org", mint: bern.address, program: null });
     expect(parseInput({ input: bern.address })).toEqual({ url: null, mint: bern.address, program: null });

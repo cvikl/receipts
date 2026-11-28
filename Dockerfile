@@ -1,4 +1,4 @@
-# Provenance Receipts: Next.js standalone build. Anchored receipts are kept in /data (RECEIPTS_DIR).
+# Receipts: Next.js standalone build. Reports are kept in /data (RECEIPTS_DIR).
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

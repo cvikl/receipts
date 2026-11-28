@@ -4,7 +4,7 @@
     "name": "provenance_registry",
     "version": "0.1.0",
     "spec": "0.1.0",
-    "description": "Anchors Merkle roots of AI answer provenance receipts on Solana"
+    "description": "Registry of Merkle roots: one record per root, at an address derived from the publisher and the root"
   },
   "instructions": [
     {

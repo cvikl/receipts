@@ -17,7 +17,10 @@ export function validId(id: string): boolean {
 export function saveReport(report: Report): void {
   try {
     writeFileSync(path.join(dir(), `${report.id}.json`), JSON.stringify(report));
-    if (report.token) writeFileSync(path.join(dir(), `mint-${report.token.mint}.txt`), report.id);
+    // The shareable /t/<mint> address follows the latest report that has rows and a record on chain.
+    // A run that read nothing cannot replace a full report.
+    const pointer = report.token ? path.join(dir(), `mint-${report.token.mint}.txt`) : null;
+    if (pointer && ((report.claims.length > 0 && report.anchor) || !existsSync(pointer))) writeFileSync(pointer, report.id);
   } catch {
     // A read-only disk must not break the check itself.
   }

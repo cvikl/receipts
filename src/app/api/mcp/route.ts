@@ -12,7 +12,7 @@ const TOOL = {
   name: "check_claims",
   title: "Check a Solana project's promises against the chain",
   description:
-    "Reads what a Solana token or project promises on its website, docs and token description (for example: liquidity burned, mint renounced, 0% tax, immutable contracts), quotes each promise word for word, and checks it against Solana accounts. Returns one result per promise: Holds, Contradicted by the chain, Partly holds, or Can't be checked from public data, with the account that settles it. Call this before buying a token. It never returns a risk score.",
+    "Reads what a Solana token or project promises on its website, docs and token description (for example: mint renounced, 0% tax, no backdoors, immutable contracts), quotes each promise word for word, and checks it against Solana accounts. Returns one result per promise: Holds, Contradicted by the chain, Partly holds, or Cannot be checked from public data, with the account that settles it. Call this before buying a token. It does not cover liquidity, and it returns facts, not a rating.",
   inputSchema: {
     type: "object",
     properties: {
@@ -51,7 +51,7 @@ async function answer(req: Request, msg: Rpc): Promise<unknown | null> {
       const who = `mcp:${(req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local"}`;
       try {
         const report = await check({ mint: str("mint"), url: str("url"), program: str("program") }, who);
-        const out = forAgent(report, new URL(req.url).origin);
+        const out = forAgent(report);
         const lines = [out.summary, ...out.claims.map((c) => `- ${c.result}: they said "${c.they_said}". ${c.the_chain_says}${c.explorer ? ` (${c.explorer})` : ""}`), `Report: ${out.report_url}`];
         return reply({ content: [{ type: "text", text: lines.join("\n") }], structuredContent: out, isError: false });
       } catch (err) {

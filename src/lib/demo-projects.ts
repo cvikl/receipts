@@ -27,7 +27,7 @@ export const DEMO_PROJECTS: DemoProject[] = [
   {
     slug: "clearwater",
     name: "Clearwater",
-    symbol: "CLRW",
+    symbol: "RCPTD",
     mint: "5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H",
     tagline: "Nothing up our sleeve.",
     lines: [
@@ -35,7 +35,7 @@ export const DEMO_PROJECTS: DemoProject[] = [
       "Freeze authority revoked, so nobody can freeze a wallet.",
       "No transfer tax.",
       "Metadata is locked.",
-      "Total supply 1,000,000,000 CLRW.",
+      "Total supply 1,000,000,000 RCPTD.",
     ],
   },
 ];

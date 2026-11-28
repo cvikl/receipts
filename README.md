@@ -34,9 +34,9 @@ SPL Token and Token-2022 mints are both read. Each check is one pure function in
 
 ## How it works
 
-1. **Read the pages.** Firecrawl scrapes the site and its docs to markdown. The token's own description is read from the metadata its mint points to. (`src/lib/claims/read.ts`)
-2. **Cut the quote.** A language model returns the claim type, a value and the first and last words of the sentence. Code finds that span in the page text and cuts the quote. If the words are not on the page, the claim is dropped. The model never writes a quote and never decides a result. (`src/lib/claims/model.ts`, `src/lib/claims/spot.ts`)
-3. **Read the chain.** The accounts are read from Solana mainnet and decoded byte by byte. (`src/lib/chain/accounts.ts`)
+1. **Read the pages.** With `FIRECRAWL_API_KEY` set, Firecrawl scrapes the site and its docs to markdown; without it a plain fetch reads the visible text. The token's own description is read from the metadata its mint points to. (`src/lib/claims/read.ts`)
+2. **Cut the quote.** A spotter points at the sentence: with `GEMINI_API_KEY` set, a language model returns the claim type, a value and the first and last words; without it, fixed patterns do. Code finds that span in the page text and cuts the quote. If the words are not on the page, the claim is dropped. The spotter never writes a quote and never decides a result. (`src/lib/claims/model.ts`, `src/lib/claims/spot.ts`)
+3. **Read the chain.** Our server reads the accounts from Solana mainnet and decodes them byte by byte. A promise only counts against a token when the page names that token's address. (`src/lib/chain/accounts.ts`)
 4. **Anchor the report.** The rows become the leaves of a Merkle tree (quote, claim type, chain value, account, slot). The root is written to our Anchor program on devnet. Anyone holding a report can recompute the root in the browser and look the record up; an edited report gives another address and nothing is there. (`src/lib/report/leaves.ts`, `src/lib/registry.ts`)
 
 ## Solana program
@@ -45,7 +45,9 @@ SPL Token and Token-2022 mints are both read. Each check is one pure function in
 - Source: `programs/provenance_registry` (Anchor, Rust)
 - One instruction, `anchor_receipt`, creates the record at the address derived from `["receipt", publisher, root]`.
 
-Tokens live on mainnet, so they are read there. Records are written on devnet with test funds. Moving the records to mainnet is a setting.
+Tokens live on mainnet, so they are read there. The program stores only the root of each report, on devnet, with test funds; while on devnet it is upgradeable by our key.
+
+What `/api/status` on the live site reports at any moment (reader, spotter, RPC) is what is running; the home page shows the same.
 
 ## For agents
 
@@ -67,7 +69,8 @@ curl "https://receipts.vantapointlabs.com/api/check?mint=<token address>&format=
 npm install
 cp .env.example .env.local   # every key is optional
 npm run dev                  # http://localhost:3000
-npm test                     # 41 tests, on real mainnet account bytes
+npm test                     # decoders and checks run on real mainnet account bytes
+npm run concept:check        # one probe per line of the agreed scope, against the live site
 ```
 
 | Variable | What it switches on | Without it |
@@ -82,6 +85,14 @@ The program: `npm run program:test` (Anchor 1.2, Rust tests with litesvm).
 ## What a report is not
 
 It is a record of what was said and what the chain shows at a named slot. It is not advice, it does not judge a project, and it does not cover liquidity, locks or team holdings.
+
+## Test tokens
+
+The site has three test project pages (`/demo/moonpup`, `/demo/harbor`, `/demo/clearwater`) for test tokens we created on devnet, so a full report with contradicted promises can be shown without pointing at a real project. They are labelled as test tokens on the page and in every report.
+
+## Earlier work
+
+Synapsis, our entry to the Oxbridge AI Race (October 2026), is earlier work. No code from it is used here.
 
 ## Team
 

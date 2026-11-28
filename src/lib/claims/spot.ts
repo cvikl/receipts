@@ -67,6 +67,9 @@ const PATTERNS: Pattern[] = [
 const NOT_NOW = /\b(?:will|soon|plan(?:ned|s)?\s+to|going\s+to|once\s+we|after\s+(?:launch|listing)|if\s+we|should\s+be|to\s+be\s+(?:burn|renounc|revok))\b/i;
 const NEGATED = /\b(?:not|isn[’']t|aren[’']t|hasn[’']t|haven[’']t|never\s+been)\s+(?:yet\s+)?(?:renounced|revoked|burn(?:ed|t)|locked|immutable)\b/i;
 
+// A sentence that reports what someone else says ("pump.fun says ...") is not this project's promise.
+const REPORTED = /\b(?:says|said|states|stated|according\s+to|claims?\s+that|reportedly)\b/i;
+
 const MAX_QUOTE = 280;
 
 /**
@@ -116,7 +119,7 @@ export function spotWithPatterns(text: string): Pointer[] {
       if (seen.has(p.type)) continue;
       const m = sentence.match(p.re);
       if (!m || m.index === undefined) continue;
-      if (NOT_NOW.test(sentence) || NEGATED.test(sentence)) continue;
+      if (NOT_NOW.test(sentence) || NEGATED.test(sentence) || REPORTED.test(sentence)) continue;
       const w = window(text, seg, seg.start + m.index, seg.start + m.index + m[0].length);
       found.push({ type: p.type, start: w.start, end: w.end, value: p.value?.(m) });
       seen.add(p.type);

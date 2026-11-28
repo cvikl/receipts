@@ -47,6 +47,12 @@ describe("pattern spotter", () => {
     expect(c.quote).toBe("Launched on pump.fun, where token metadata is immutable once created.");
   });
 
+  it("a sentence reporting what someone else says is not the project's promise", () => {
+    expect(spotWithPatterns("Pump.fun says token metadata is immutable once created.")).toEqual([]);
+    expect(spotWithPatterns("According to the launchpad, the mint authority is revoked.")).toEqual([]);
+    expect(spotWithPatterns("Token metadata is immutable.")).toHaveLength(1);
+  });
+
   it("skips questions, plans and negations", () => {
     expect(spotWithPatterns("Is the mint renounced?")).toEqual([]);
     expect(spotWithPatterns("We will burn the mint authority soon.")).toEqual([]);
@@ -123,6 +129,11 @@ describe("reading pages", () => {
   it("markdown becomes the text a visitor reads", () => {
     const text = markdownToText("# Tokenomics\n\n**0% tax** on [every trade](https://x.example/a).\n\n![logo](https://x.example/l.png)");
     expect(text).toBe("Tokenomics\n\n0% tax on every trade.");
+  });
+
+  it("description tags are not page text: only what a visitor sees is quoted", () => {
+    const { text } = htmlToText('<html><head><meta name="description" content="0% tax forever"><meta property="og:description" content="Mint renounced"></head><body><p>Welcome.</p></body></html>');
+    expect(text).toBe("Welcome.");
   });
 
   it("html is reduced to its visible text", () => {

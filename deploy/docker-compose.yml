@@ -1,4 +1,4 @@
-# Provenance Receipts on the shared box: joins the Caddy network, publishes no host port,
+# Receipts on the shared box: joins the Caddy network, publishes no host port,
 # keeps anchored receipts in a volume. Settings and the devnet-only key come from deploy/.env.
 services:
   receipts:

@@ -3,6 +3,7 @@ import { buildReport, parseInput, type CheckInput } from "./build";
 import { loadExample } from "./examples";
 import { modelEnabled, spotWithModel } from "../claims/model";
 import { anchorRoot } from "./record";
+import { SITE_ORIGIN } from "../site";
 import { saveReport } from "./store";
 import type { Report } from "./types";
 
@@ -35,13 +36,14 @@ export async function check(raw: CheckInput, caller: string): Promise<Report> {
   if (!allow(caller)) throw new TooManyRequests("Too many checks from this address in the last minute. Try again shortly.");
   const report = await buildReport(input, { anchor: anchorRoot, model: modelEnabled() ? spotWithModel : undefined });
   saveReport(report);
-  cache.set(key, { at: Date.now(), report });
+  // A report whose root could not be written is not kept in the cache: the next run tries again.
+  if (report.claims.length === 0 || report.anchor) cache.set(key, { at: Date.now(), report });
   if (cache.size > 500) cache.delete(cache.keys().next().value as string);
   return report;
 }
 
 /** The compact answer an agent acts on. */
-export function forAgent(report: Report, origin: string) {
+export function forAgent(report: Report) {
   const { holds, contradicted, partly, unchecked } = report.counts;
   return {
     token: report.token ? { mint: report.token.mint, name: report.token.name, symbol: report.token.symbol } : null,
@@ -68,7 +70,8 @@ export function forAgent(report: Report, origin: string) {
     })),
     report_root: report.root,
     root_on_solana: report.anchor ? { cluster: report.anchor.cluster, transaction: report.anchor.explorerTx, account: report.anchor.account } : null,
-    report_url: `${origin}/r/${report.id}`,
+    test_token: report.testToken,
+    report_url: `${SITE_ORIGIN}/r/${report.id}`,
     note: "A record of what was said and what the chain shows at the slot named. Not an endorsement and not advice.",
   };
 }

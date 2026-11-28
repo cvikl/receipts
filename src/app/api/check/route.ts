@@ -14,7 +14,7 @@ async function handle(req: Request, raw: Record<string, unknown>) {
   const pick = (k: string) => (typeof raw[k] === "string" ? (raw[k] as string).slice(0, 600) : null);
   try {
     const report = await check({ input: pick("input"), url: pick("url"), mint: pick("mint"), program: pick("program") }, caller(req));
-    if (raw.format === "agent") return NextResponse.json(forAgent(report, new URL(req.url).origin.replace("http://0.0.0.0:3000", "")));
+    if (raw.format === "agent") return NextResponse.json(forAgent(report));
     return NextResponse.json(report);
   } catch (err) {
     if (err instanceof BadInput) return NextResponse.json({ error: err.message }, { status: 400 });

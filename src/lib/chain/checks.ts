@@ -100,7 +100,8 @@ export function checkTotalSupply(claim: Pick<Claim, "value">, f: Facts): Verdict
   // Within 0.1% counts as the same figure (rounding in the page text).
   const diff = actualWhole > claimed ? actualWhole - claimed : claimed - actualWhole;
   if (diff * 1000n <= claimed) {
-    return { result: "holds", chainSays: `The supply on the mint account is ${actualText}.`, ...at };
+    const exact = diff === 0n ? "" : ` The page's figure, ${claimedText}, is rounded; the two agree to within 0.1%.`;
+    return { result: "holds", chainSays: `The supply on the mint account is ${actualText}.${exact}`, ...at };
   }
   if (actualWhole < claimed && !m.mintAuthority) {
     return {

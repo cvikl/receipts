@@ -144,7 +144,7 @@ export function ReportView({ report, revealed, children }: { report: Report; rev
         <p>
           <b>Pages read.</b>{" "}
           {report.sources.length === 0
-            ? "None."
+            ? "None"
             : report.sources.map((s, i) => (
                 <span key={s.url + i}>
                   {i > 0 ? "; " : ""}
@@ -157,7 +157,10 @@ export function ReportView({ report, revealed, children }: { report: Report; rev
           .
         </p>
         <p>
-          {report.spotter === "model" ? "A language model pointed at each sentence." : "Fixed patterns pointed at each sentence."} Every quote was then cut from the page text by code, and every result comes from an account read at the slot shown. This is a record of what was said and what the chain shows. It is not advice.
+          {report.claims.length > 0
+            ? `${report.spotter === "model" ? "A language model pointed at each sentence." : "Fixed patterns pointed at each sentence."} Every quote was then cut from the page text by code, and every value was read by our server from a Solana node at the slot shown. `
+            : ""}
+          This is a record of what was said and what the chain shows. It is not advice.
         </p>
       </footer>
     </div>

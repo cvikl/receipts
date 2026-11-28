@@ -2,7 +2,12 @@ import { Checker, type Example } from "@/components/Checker";
 import { SolanaMark } from "@/components/SolanaMark";
 import { DEMO_PROJECTS } from "@/lib/demo-projects";
 import { PROGRAM_ID } from "@/lib/registry";
+import { firecrawlEnabled } from "@/lib/claims/read";
+import { modelEnabled } from "@/lib/claims/model";
 import { EXAMPLES } from "@/lib/report/examples";
+
+// The page says which reader and spotter this server is running right now, so it is rendered per request.
+export const dynamic = "force-dynamic";
 
 const SITE = "https://receipts.vantapointlabs.com";
 const REPO = "https://github.com/cvikl/receipts";
@@ -20,6 +25,8 @@ const TYPES: [string, string][] = [
 ];
 
 export default function Home() {
+  const firecrawl = firecrawlEnabled();
+  const model = modelEnabled();
   const featured = EXAMPLES.reports.find((r) => r.id === EXAMPLES.featured) || EXAMPLES.reports[0] || null;
   const examples: Example[] = EXAMPLES.reports.map((r) => {
     const test = DEMO_PROJECTS.find((p) => p.mint === r.token?.mint);
@@ -57,16 +64,26 @@ export default function Home() {
       <section className="frame sec" id="how">
         <div className="sec-head">
           <h2>How a check is made</h2>
-          <p>The model never writes a quote and never decides a result.</p>
+          <p>The spotter never writes a quote and never decides a result.</p>
         </div>
         <ol className="steps3">
           <li>
             <b>Read the pages</b>
-            <span>Firecrawl reads the project&apos;s site and docs. The token&apos;s own description comes from the metadata its mint points to.</span>
+            <span>
+              {firecrawl
+                ? "Firecrawl reads the project's site and docs, including pages built with JavaScript."
+                : "The project's site and docs are fetched and reduced to the text a visitor sees. This server uses a plain fetch right now; the Firecrawl reader switches on with its key."}{" "}
+              The token&apos;s own description comes from the metadata its mint points to.
+            </span>
           </li>
           <li>
             <b>Cut the quote</b>
-            <span>A model points at the first and last words of a sentence. Code cuts the quote out of the page text. If the words are not on the page, the claim is dropped.</span>
+            <span>
+              {model
+                ? "A language model points at the first and last words of a sentence."
+                : "A spotter points at the sentence: fixed patterns on this server right now, a language model when its key is set."}{" "}
+              Code cuts the quote out of the page text. If the words are not on the page, the claim is dropped.
+            </span>
           </li>
           <li>
             <b>Read the chain</b>
@@ -144,7 +161,7 @@ export default function Home() {
           </div>
           <div>
             <dt>The record</dt>
-            <dd>Each report becomes a Merkle tree, one leaf per row. Our Anchor program stores the root in an account whose address is derived from the publisher and the root itself.</dd>
+            <dd>Each report becomes a Merkle tree, one leaf per row. Our Anchor program stores the root in an account whose address is derived from the publisher and the root itself. While it lives on devnet, our key can still upgrade the program.</dd>
             <dd className="mono">
               <a href={PROGRAM_URL} target="_blank" rel="noreferrer">
                 {PROGRAM.slice(0, 6)}…{PROGRAM.slice(-6)}
@@ -153,12 +170,12 @@ export default function Home() {
           </div>
           <div>
             <dt>The check</dt>
-            <dd>Your browser recomputes the root from the report in front of you and asks a devnet node for that address. An edited report gives another address, and nothing is there.</dd>
+            <dd>Your browser recomputes the root from the quotes, results and chain values in front of you and asks a devnet node for that address. An edited report gives another address, and nothing is there.</dd>
             <dd className="mono" />
           </div>
           <div>
             <dt>The split</dt>
-            <dd>Tokens live on mainnet, so they are read there. Records are written on devnet with test funds. Moving the records to mainnet is a setting, not a rewrite.</dd>
+            <dd>Tokens live on mainnet, so our server reads them there. The program on devnet stores only the root of each report; it does not read the token itself. Records are written with test funds.</dd>
             <dd className="mono" />
           </div>
         </dl>

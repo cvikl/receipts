@@ -3,7 +3,7 @@
 import type { Source, SourceKind } from "./types";
 
 const MAX_CHARS = 60_000;
-const DOC_HINT = /(docs?|documentation|whitepaper|litepaper|tokenomics|token|faq|about|security|audit|gitbook|roadmap)/i;
+const DOC_HINT = /(docs?|documentation|whitepaper|litepaper|tokenomics|faq|about|security|audit|gitbook|roadmap)/i;
 
 export function firecrawlEnabled(): boolean {
   return Boolean(process.env.FIRECRAWL_API_KEY);
@@ -47,14 +47,13 @@ export function markdownToText(md: string): string {
 export function htmlToText(html: string): { title: string; text: string; links: string[] } {
   const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "").replace(/\s+/g, " ").trim();
   const links = [...html.matchAll(/href\s*=\s*["']([^"'#]+)["']/gi)].map((m) => m[1]);
-  const meta = [...html.matchAll(/<meta[^>]+(?:name|property)\s*=\s*["'](?:description|og:description)["'][^>]*content\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
   const body = html
     .replace(/<(script|style|noscript|svg|template)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<\/(p|div|li|h[1-6]|section|article|tr|br)\s*>/gi, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
-  const decoded = [...meta, body]
-    .join("\n")
+  // Only the text a visitor can see. Description tags and structured data are left out.
+  const decoded = body
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
@@ -83,11 +82,10 @@ async function viaFirecrawl(url: string): Promise<Page | null> {
     data?: { markdown?: string; links?: string[]; metadata?: { title?: string; description?: string; sourceURL?: string } };
   };
   if (!body.success || !body.data?.markdown) return null;
-  const description = body.data.metadata?.description ? `${body.data.metadata.description}\n\n` : "";
   return {
     url: body.data.metadata?.sourceURL || url,
     title: body.data.metadata?.title || "",
-    text: markdownToText(description + body.data.markdown),
+    text: markdownToText(body.data.markdown),
     links: body.data.links || [],
     reader: "firecrawl",
   };

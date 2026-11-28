@@ -7,7 +7,9 @@ import { explorerUrl, getAccounts, validAddress, type Cluster } from "../chain/r
 import { readSite, readTokenDescription } from "../claims/read";
 import { spotAll, type Spotter } from "../claims/spot";
 import { CLAIM_LABEL, CLAIM_READS, RESULT_LABEL, type Claim, type Result, type Source } from "../claims/types";
+import { DEMO_PROJECTS } from "../demo-projects";
 import { sha256Hex } from "../hash";
+import { SITE_ORIGIN } from "../site";
 import { contentHash, reportLeaves, rootOf, subjectHash } from "./leaves";
 import type { Report, ReportAnchor, ReportClaim } from "./types";
 import type { RecordArgs } from "../registry";
@@ -42,6 +44,8 @@ export function settle(claims: Claim[], facts: Facts, cluster: Cluster, slot: nu
         chainSays: `The page does not name this token's address, so this promise cannot be tied to this mint. On this mint: ${verdict.chainSays.charAt(0).toLowerCase()}${verdict.chainSays.slice(1)}`,
       };
     }
+    // Liquidity is not something Receipts checks. Say so when the quoted sentence mentions it.
+    if (/\b(liquidity|lp)\b/i.test(claim.quote)) verdict = { ...verdict, chainSays: `${verdict.chainSays} The sentence also mentions liquidity, which Receipts does not check.` };
     return {
       id: `c${i + 1}`,
       type: claim.type,
@@ -134,7 +138,9 @@ export async function buildReport(raw: CheckInput, options: BuildOptions = {}): 
     described = description.website;
   }
   if (mint && !input.url) {
-    const site = described || (cluster === "mainnet" ? await listedWebsite(mint) : null);
+    // Our own devnet test tokens have a test page on this site; real tokens have their listed website.
+    const test = DEMO_PROJECTS.find((p) => p.mint === mint);
+    const site = test ? `${SITE_ORIGIN}/demo/${test.slug}` : described || (cluster === "mainnet" ? await listedWebsite(mint) : null);
     if (site) {
       const more = await read(site);
       sources.push(...more.sources);
@@ -211,7 +217,9 @@ export async function buildReport(raw: CheckInput, options: BuildOptions = {}): 
       anchor = written.anchor;
       anchorNote = written.note;
     } catch (err) {
-      anchorNote = `The report root could not be written to Solana (${err instanceof Error ? err.message.slice(0, 140) : "error"}).`;
+      anchorNote = /429|too many requests/i.test(String(err))
+        ? "The devnet node was busy, so this report's root was not written to Solana. Run the check again in a minute."
+        : "This report's root could not be written to Solana just now. Run the check again in a minute.";
     }
   }
 
