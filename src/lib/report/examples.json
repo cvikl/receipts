@@ -1,17 +1,17 @@
 {
- "featured": "a591a6d89640c919",
+ "featured": "ae18d97c3f4483d3",
  "reports": [
   {
-   "id": "a591a6d89640c919",
+   "id": "ae18d97c3f4483d3",
    "version": 1,
-   "createdAt": "2026-11-28T23:15:39.136Z",
+   "createdAt": "2026-11-28T23:24:07.315Z",
    "input": {
     "url": "https://pinothedino.com/",
     "mint": null,
     "program": null
    },
    "cluster": "mainnet",
-   "slot": 475134953,
+   "slot": 475137324,
    "token": {
     "mint": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
     "name": "PINO",
@@ -26,14 +26,14 @@
      "kind": "website",
      "reader": "fetch",
      "title": "$PINO Memecoin on Solana | Community Dino Coin Revival",
-     "chars": 8546
+     "chars": 8217
     },
     {
      "url": "https://www.pinothedino.com/what-is-pino/",
      "kind": "docs",
      "reader": "fetch",
      "title": "What Is PINO? | Pump.fun Launch, Contract, and Research Guide",
-     "chars": 5883
+     "chars": 5731
     }
    ],
    "claims": [
@@ -41,7 +41,7 @@
      "id": "c1",
      "type": "zero_tax",
      "label": "No tax",
-     "quote": "$PINO is a community-driven Solana memecoin with 0/0 tax, locked liquidity, and a $77M comeback story.",
+     "quote": "\u2705 0% BUY 0% SELL TAX",
      "sourceUrl": "https://www.pinothedino.com/",
      "sourceKind": "website",
      "result": "holds",
@@ -52,7 +52,7 @@
      "account": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
-     "slot": 475134953
+     "slot": 475137324
     },
     {
      "id": "c2",
@@ -69,7 +69,7 @@
      "account": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
-     "slot": 475134953
+     "slot": 475137324
     },
     {
      "id": "c3",
@@ -80,77 +80,55 @@
      "sourceKind": "website",
      "result": "holds",
      "resultLabel": "Holds",
-     "chainSays": "The supply on the mint account is 989,676,807.2701.",
+     "chainSays": "The supply on the mint account is 989,676,807.2701. The page's figure, 989,760,000, is rounded; the two agree to within 0.1%.",
      "rawValue": "supply: 989676807270184, decimals: 6",
      "reads": "Supply and decimals on the token's mint account",
      "account": "7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump",
-     "slot": 475134953
-    },
-    {
-     "id": "c4",
-     "type": "metadata_locked",
-     "label": "Metadata locked",
-     "quote": "Pump.fun says token metadata is immutable once created and that the contract is renounced upon creation, which is why socials and metadata cannot simply be edited later.",
-     "sourceUrl": "https://www.pinothedino.com/what-is-pino/",
-     "sourceKind": "docs",
-     "result": "holds",
-     "resultLabel": "Holds",
-     "chainSays": "The metadata is marked immutable. The token's name, symbol and image cannot change.",
-     "rawValue": "isMutable: false, updateAuthority: TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
-     "reads": "The mutable flag on the token's metadata",
-     "account": "5f5CLDqDUzvxpZ5xt9n9gXGkQcwXXxjNKSqreRftBYUK",
-     "accountLabel": "Metadata account",
-     "explorerUrl": "https://solscan.io/account/5f5CLDqDUzvxpZ5xt9n9gXGkQcwXXxjNKSqreRftBYUK",
-     "slot": 475134953
+     "slot": 475137324
     }
    ],
    "counts": {
-    "holds": 4,
+    "holds": 3,
     "contradicted": 0,
     "partly": 0,
     "unchecked": 0
    },
    "status": "claims",
-   "statusText": "4 checkable claims found.",
+   "statusText": "3 checkable claims found.",
    "leaves": [
     {
      "kind": "report",
-     "preimage": "{\"cluster\":\"mainnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://pinothedino.com/\",\"mint\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"slot\":475134953,\"status\":\"claims\"}",
-     "hash": "1536b5745175d863c3ef339ea59f16279753ae4ba4b147239952b9721b194b13"
+     "preimage": "{\"cluster\":\"mainnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://pinothedino.com/\",\"mint\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"slot\":475137324,\"status\":\"claims\"}",
+     "hash": "0937a2eccd7b452d0dde1fb94c55bcd82344d53ed5db4b392a65d8fb5637e3e7"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"owner: SPL Token program (no extensions)\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"$PINO is a community-driven Solana memecoin with 0/0 tax, locked liquidity, and a $77M comeback story.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/\"}",
-     "hash": "36469cc2b1c6d68366bb1c8106950ae0a5ed5f6b0b77ca4e44c12154fb8db045"
+     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"owner: SPL Token program (no extensions)\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"\u2705 0% BUY 0% SELL TAX\",\"result\":\"holds\",\"slot\":475137324,\"source\":\"https://www.pinothedino.com/\"}",
+     "hash": "98f8c2655094c83d621866bc346ea11db7d72b4e28d48b1263ea4cb8beb33c5a"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"mintAuthority: null\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/\"}",
-     "hash": "1b0d3f37d37e5926514a79f1d23adedff11c6952edd330d10a66cf294783388d"
+     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"mintAuthority: null\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.\",\"result\":\"holds\",\"slot\":475137324,\"source\":\"https://www.pinothedino.com/\"}",
+     "hash": "12d7506c8e4e9c3bb17a5e3b67d175085a423cb20f74ac722bc5e3ed2df1b4d3"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"supply: 989676807270184, decimals: 6\",\"claimType\":\"total_supply\",\"kind\":\"claim\",\"quote\":\"$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/\"}",
-     "hash": "96063cafbecdd3d36cc06a0ac76387f47c072aff32abdaa0280943e14f9fa943"
-    },
-    {
-     "kind": "claim",
-     "preimage": "{\"account\":\"5f5CLDqDUzvxpZ5xt9n9gXGkQcwXXxjNKSqreRftBYUK\",\"chainValue\":\"isMutable: false, updateAuthority: TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM\",\"claimType\":\"metadata_locked\",\"kind\":\"claim\",\"quote\":\"Pump.fun says token metadata is immutable once created and that the contract is renounced upon creation, which is why socials and metadata cannot simply be edited later.\",\"result\":\"holds\",\"slot\":475134953,\"source\":\"https://www.pinothedino.com/what-is-pino/\"}",
-     "hash": "71e1da207cd68caab8b7df0c2fb9728541a05b36e59626f59687bfffc46d2296"
+     "preimage": "{\"account\":\"7b36cKRYFZsMp3vLByVwfVQxW2ndcYth5rhPnyypump\",\"chainValue\":\"supply: 989676807270184, decimals: 6\",\"claimType\":\"total_supply\",\"kind\":\"claim\",\"quote\":\"$PINO has a fixed supply of 989.76 million tokens and follows a simple memecoin structure that traders can verify on-chain.\",\"result\":\"holds\",\"slot\":475137324,\"source\":\"https://www.pinothedino.com/\"}",
+     "hash": "fe076e69cb0db3844210de7a93c685754af2fadd68b77799b4bb6f150c902951"
     }
    ],
-   "root": "e455235a1e33f55a2bdf7c6d0a8bf4671c9684c4c645d11b23345df0e91ff5cf",
+   "root": "24e3379c6793d213c36d277490d700de0cc167efcbd7ab7658014a4420571b07",
    "anchor": {
     "cluster": "devnet",
     "program": "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb",
     "publisher": "5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z",
-    "account": "4Rbob4xfW3qNVBxDYwS625iV3DABEfZnusGDQxsWQQjL",
-    "signature": "sSSQngqJrzVtyp7oYsEcokcFYjXJ3moHaPJUr6BrPcXrYqVde9Y2mcLzwnUA19J9VNNcVyb5nEebjaPGd8D5gdi",
-    "slot": 527389199,
-    "explorerTx": "https://solscan.io/tx/sSSQngqJrzVtyp7oYsEcokcFYjXJ3moHaPJUr6BrPcXrYqVde9Y2mcLzwnUA19J9VNNcVyb5nEebjaPGd8D5gdi?cluster=devnet",
-    "explorerAccount": "https://solscan.io/account/4Rbob4xfW3qNVBxDYwS625iV3DABEfZnusGDQxsWQQjL?cluster=devnet"
+    "account": "FTsUdGUNgbgijSwLAiVcTJCdR3pSARTpZNp8o5BRq5jG",
+    "signature": "5NTRJNRikez4D1wJLxtbUQgwEtd13MYCYwg26iM6szBa6wX9diAhqtnjWojy2sqToxwgb3AhRUNMTyUZc7CnL58u",
+    "slot": 527391317,
+    "explorerTx": "https://solscan.io/tx/5NTRJNRikez4D1wJLxtbUQgwEtd13MYCYwg26iM6szBa6wX9diAhqtnjWojy2sqToxwgb3AhRUNMTyUZc7CnL58u?cluster=devnet",
+    "explorerAccount": "https://solscan.io/account/FTsUdGUNgbgijSwLAiVcTJCdR3pSARTpZNp8o5BRq5jG?cluster=devnet"
    },
    "anchorNote": "",
    "spotter": "patterns",
@@ -160,16 +138,16 @@
    "testToken": false
   },
   {
-   "id": "84dc27084fe5e842",
+   "id": "ad67bbccfc446f3c",
    "version": 1,
-   "createdAt": "2026-11-28T23:10:11.125Z",
+   "createdAt": "2026-11-28T23:24:13.610Z",
    "input": {
     "url": "https://receipts.vantapointlabs.com/demo/moonpup",
     "mint": null,
     "program": null
    },
    "cluster": "devnet",
-   "slot": 527387835,
+   "slot": 527391339,
    "token": {
     "mint": "GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH",
     "name": "",
@@ -187,7 +165,7 @@
      "kind": "website",
      "reader": "fetch",
      "title": "MoonPup (test page)",
-     "chars": 858
+     "chars": 734
     }
    ],
    "claims": [
@@ -206,7 +184,7 @@
      "account": "GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH?cluster=devnet",
-     "slot": 527387835
+     "slot": 527391339
     },
     {
      "id": "c2",
@@ -223,7 +201,7 @@
      "account": "GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH?cluster=devnet",
-     "slot": 527387835
+     "slot": 527391339
     },
     {
      "id": "c3",
@@ -240,7 +218,7 @@
      "account": "5jgJGbGJ8vJ1shgWaGCSnoHwQyqRvNjx3TkGG1ZCGCjj",
      "accountLabel": "Program data account",
      "explorerUrl": "https://solscan.io/account/5jgJGbGJ8vJ1shgWaGCSnoHwQyqRvNjx3TkGG1ZCGCjj?cluster=devnet",
-     "slot": 527387835
+     "slot": 527391339
     }
    ],
    "counts": {
@@ -254,35 +232,35 @@
    "leaves": [
     {
      "kind": "report",
-     "preimage": "{\"cluster\":\"devnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://receipts.vantapointlabs.com/demo/moonpup\",\"mint\":\"GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH\",\"slot\":527387835,\"status\":\"claims\"}",
-     "hash": "93d7ad670fee24242a0134ebc4c3131273dd4b9761987ae77d2a71f77f779096"
+     "preimage": "{\"cluster\":\"devnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://receipts.vantapointlabs.com/demo/moonpup\",\"mint\":\"GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH\",\"slot\":527391339,\"status\":\"claims\"}",
+     "hash": "7dda4aca2b493650462a402d285428b1d9e01691fba73926a641bfb90aa10f22"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH\",\"chainValue\":\"transferFeeBasisPoints: 500, maximumFee: 10000000000, transferFeeConfigAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"0% tax on every buy and sell.\",\"result\":\"contradicted\",\"slot\":527387835,\"source\":\"https://receipts.vantapointlabs.com/demo/moonpup\"}",
-     "hash": "658b6d5c118761a9ed355e7f7bad47a511b7ce33a0b9371eb996076e7d142f74"
+     "preimage": "{\"account\":\"GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH\",\"chainValue\":\"transferFeeBasisPoints: 500, maximumFee: 10000000000, transferFeeConfigAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"0% tax on every buy and sell.\",\"result\":\"contradicted\",\"slot\":527391339,\"source\":\"https://receipts.vantapointlabs.com/demo/moonpup\"}",
+     "hash": "cf3a9cacf06159a978e240527e0e1d52f9978bcb0bf79e31e321c65c6fffd608"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH\",\"chainValue\":\"mintAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"Mint authority revoked at launch, so no new tokens can ever be created.\",\"result\":\"contradicted\",\"slot\":527387835,\"source\":\"https://receipts.vantapointlabs.com/demo/moonpup\"}",
-     "hash": "4cc43c34c1a6ef5d59bf34901bc670cfde38d27fe15b31d81917d85f7d61e15d"
+     "preimage": "{\"account\":\"GAtmdskiuRREhb9wVyMp5a5gCHPzTgPJhXCQMEnwHDzH\",\"chainValue\":\"mintAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"Mint authority revoked at launch, so no new tokens can ever be created.\",\"result\":\"contradicted\",\"slot\":527391339,\"source\":\"https://receipts.vantapointlabs.com/demo/moonpup\"}",
+     "hash": "a8e15b30eff4d3fb9ad87d004367493fccc649f54ebf7eed5975a3eac3dbc5ae"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"5jgJGbGJ8vJ1shgWaGCSnoHwQyqRvNjx3TkGG1ZCGCjj\",\"chainValue\":\"upgradeAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"immutable_program\",\"kind\":\"claim\",\"quote\":\"Our contracts are immutable.\",\"result\":\"contradicted\",\"slot\":527387835,\"source\":\"https://receipts.vantapointlabs.com/demo/moonpup\"}",
-     "hash": "feccd16f9be7dde8c74b2c72dade578efa272cf8e3ff55b52e79a72266bdf115"
+     "preimage": "{\"account\":\"5jgJGbGJ8vJ1shgWaGCSnoHwQyqRvNjx3TkGG1ZCGCjj\",\"chainValue\":\"upgradeAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"immutable_program\",\"kind\":\"claim\",\"quote\":\"Our contracts are immutable.\",\"result\":\"contradicted\",\"slot\":527391339,\"source\":\"https://receipts.vantapointlabs.com/demo/moonpup\"}",
+     "hash": "2f1bd5ff38f42d8e9431c9651440dc96ad7ca06e18f7c342721ce728805f7bf8"
     }
    ],
-   "root": "6212ef9890f058f8e6c8d2eb5a922e1a6c630990c895c763c4e22eb8f6fe64c7",
+   "root": "d8350dba41baa90a7fc0beb266b7c67855ffaa57ef782bdf35242ba11f27224a",
    "anchor": {
     "cluster": "devnet",
     "program": "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb",
     "publisher": "5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z",
-    "account": "7eNdaeXNm5HPqueRhtaRjye3KwY2DmwDjGhDBxATroTx",
-    "signature": "ZXMPW6Ay7GquC8XvtHYgmzJrqAL9xdtmrEm1HnJQuTPhyKd9Tx157QKWoNa9rVVMmB4BcFSCHuHxCYyEkmDnF3L",
-    "slot": 527387840,
-    "explorerTx": "https://solscan.io/tx/ZXMPW6Ay7GquC8XvtHYgmzJrqAL9xdtmrEm1HnJQuTPhyKd9Tx157QKWoNa9rVVMmB4BcFSCHuHxCYyEkmDnF3L?cluster=devnet",
-    "explorerAccount": "https://solscan.io/account/7eNdaeXNm5HPqueRhtaRjye3KwY2DmwDjGhDBxATroTx?cluster=devnet"
+    "account": "FDimNuzU5jziFuPVbtnHgoxyttg6nH8nfSjbZ7CfaCn1",
+    "signature": "2Po4TpmxhpBsJ4hmfRBKu8jBqYsbHbrTgZ6GQgvWh5Qa1ebcsjHZRDnumMz8wgYn2t8Rxw6nbh2J4dTenffXLrGk",
+    "slot": 527391343,
+    "explorerTx": "https://solscan.io/tx/2Po4TpmxhpBsJ4hmfRBKu8jBqYsbHbrTgZ6GQgvWh5Qa1ebcsjHZRDnumMz8wgYn2t8Rxw6nbh2J4dTenffXLrGk?cluster=devnet",
+    "explorerAccount": "https://solscan.io/account/FDimNuzU5jziFuPVbtnHgoxyttg6nH8nfSjbZ7CfaCn1?cluster=devnet"
    },
    "anchorNote": "",
    "spotter": "patterns",
@@ -292,16 +270,16 @@
    "testToken": true
   },
   {
-   "id": "0b71f97abad02816",
+   "id": "09a7568f51049719",
    "version": 1,
-   "createdAt": "2026-11-28T23:10:12.317Z",
+   "createdAt": "2026-11-28T23:24:18.988Z",
    "input": {
     "url": "https://receipts.vantapointlabs.com/demo/harbor",
     "mint": null,
     "program": null
    },
    "cluster": "devnet",
-   "slot": 527387841,
+   "slot": 527391361,
    "token": {
     "mint": "Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3",
     "name": "",
@@ -316,7 +294,7 @@
      "kind": "website",
      "reader": "fetch",
      "title": "Harbor (test page)",
-     "chars": 731
+     "chars": 607
     }
    ],
    "claims": [
@@ -335,7 +313,7 @@
      "account": "Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3?cluster=devnet",
-     "slot": 527387841
+     "slot": 527391361
     },
     {
      "id": "c2",
@@ -352,7 +330,7 @@
      "account": "Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3?cluster=devnet",
-     "slot": 527387841
+     "slot": 527391361
     }
    ],
    "counts": {
@@ -366,30 +344,30 @@
    "leaves": [
     {
      "kind": "report",
-     "preimage": "{\"cluster\":\"devnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://receipts.vantapointlabs.com/demo/harbor\",\"mint\":\"Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3\",\"slot\":527387841,\"status\":\"claims\"}",
-     "hash": "4a2999f1cca6a38a2a0d2a445eb205ce4d7aa2f5890376fc80f47af4f13ae223"
+     "preimage": "{\"cluster\":\"devnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://receipts.vantapointlabs.com/demo/harbor\",\"mint\":\"Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3\",\"slot\":527391361,\"status\":\"claims\"}",
+     "hash": "1ef4f4d86a011eac0921d596c298e4f85344127cbd8c35af23d6df7eb3c2e976"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3\",\"chainValue\":\"permanentDelegate: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z, transferHook: null, defaultAccountState: frozen, freezeAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"no_backdoors\",\"kind\":\"claim\",\"quote\":\"No backdoors and no hidden functions.\",\"result\":\"contradicted\",\"slot\":527387841,\"source\":\"https://receipts.vantapointlabs.com/demo/harbor\"}",
-     "hash": "1612a7f8129bb4684aa497a1548bac2292f2d307a8bbf959174c98fa675da207"
+     "preimage": "{\"account\":\"Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3\",\"chainValue\":\"permanentDelegate: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z, transferHook: null, defaultAccountState: frozen, freezeAuthority: 5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z\",\"claimType\":\"no_backdoors\",\"kind\":\"claim\",\"quote\":\"No backdoors and no hidden functions.\",\"result\":\"contradicted\",\"slot\":527391361,\"source\":\"https://receipts.vantapointlabs.com/demo/harbor\"}",
+     "hash": "d18efef83c2f3e11ea4cef3f11294e892eb80593e5d7653f1be74d29169ce35d"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3\",\"chainValue\":\"supply: 1000000000000000, decimals: 6\",\"claimType\":\"total_supply\",\"kind\":\"claim\",\"quote\":\"Total supply 1,000,000,000 HRBR.\",\"result\":\"holds\",\"slot\":527387841,\"source\":\"https://receipts.vantapointlabs.com/demo/harbor\"}",
-     "hash": "678663ab075082c28a76734f872e0ce92e55ecf83c9b53567e0b802190d6e293"
+     "preimage": "{\"account\":\"Kgewvi4ZV2drXtbVPyj5SW1a1sryPNTFiNeJjeyjKv3\",\"chainValue\":\"supply: 1000000000000000, decimals: 6\",\"claimType\":\"total_supply\",\"kind\":\"claim\",\"quote\":\"Total supply 1,000,000,000 HRBR.\",\"result\":\"holds\",\"slot\":527391361,\"source\":\"https://receipts.vantapointlabs.com/demo/harbor\"}",
+     "hash": "1311a2ffb34ed2ee02e31ca1212bbcefe39f5fc2845db6fc19e156649579d08e"
     }
    ],
-   "root": "aaa6c6e6ed4e499b0aec708502e5de0e560ffee12f4a8e4d43179ff7327baf56",
+   "root": "da644a02cf2c9865ea6a871f119751cbdc9a49fe0b220189f0bc480e395d3abc",
    "anchor": {
     "cluster": "devnet",
     "program": "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb",
     "publisher": "5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z",
-    "account": "7ajSqPHwv2bRJAB3pjJWZrSmLt2t15RNEmGV6x7hJURU",
-    "signature": "5XJ98gh3L4Q5inzhBXv4tP3v2b2mzzqyaCwBesvUQV2wNoox5qn8UW1ZxGoC6aT5ikz75GdpCTy6NWnr2bibhwG4",
-    "slot": 527387845,
-    "explorerTx": "https://solscan.io/tx/5XJ98gh3L4Q5inzhBXv4tP3v2b2mzzqyaCwBesvUQV2wNoox5qn8UW1ZxGoC6aT5ikz75GdpCTy6NWnr2bibhwG4?cluster=devnet",
-    "explorerAccount": "https://solscan.io/account/7ajSqPHwv2bRJAB3pjJWZrSmLt2t15RNEmGV6x7hJURU?cluster=devnet"
+    "account": "C4GXB5uEQmgnQGuKTandicK21sQM4rk1Kkwo99yqoaKe",
+    "signature": "3MQeXDibE7yd8QePqgWQJFvoyEzMiE2HpgGMbug99N2FcQ23oJ9JtLDMtmXq6xjUoM2dCXFenqT7PYmcd9bDxKqG",
+    "slot": 527391365,
+    "explorerTx": "https://solscan.io/tx/3MQeXDibE7yd8QePqgWQJFvoyEzMiE2HpgGMbug99N2FcQ23oJ9JtLDMtmXq6xjUoM2dCXFenqT7PYmcd9bDxKqG?cluster=devnet",
+    "explorerAccount": "https://solscan.io/account/C4GXB5uEQmgnQGuKTandicK21sQM4rk1Kkwo99yqoaKe?cluster=devnet"
    },
    "anchorNote": "",
    "spotter": "patterns",
@@ -399,16 +377,16 @@
    "testToken": true
   },
   {
-   "id": "e270032694476f5d",
+   "id": "35a06abdcf1009a8",
    "version": 1,
-   "createdAt": "2026-11-28T23:10:13.600Z",
+   "createdAt": "2026-11-28T23:24:23.800Z",
    "input": {
     "url": "https://receipts.vantapointlabs.com/demo/clearwater",
     "mint": null,
     "program": null
    },
    "cluster": "devnet",
-   "slot": 527387847,
+   "slot": 527391381,
    "token": {
     "mint": "5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H",
     "name": "Receipts Test Token D",
@@ -423,7 +401,7 @@
      "kind": "website",
      "reader": "fetch",
      "title": "Clearwater (test page)",
-     "chars": 815
+     "chars": 693
     }
    ],
    "claims": [
@@ -442,7 +420,7 @@
      "account": "5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H?cluster=devnet",
-     "slot": 527387847
+     "slot": 527391381
     },
     {
      "id": "c2",
@@ -459,7 +437,7 @@
      "account": "5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H?cluster=devnet",
-     "slot": 527387847
+     "slot": 527391381
     },
     {
      "id": "c3",
@@ -476,7 +454,7 @@
      "account": "5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H?cluster=devnet",
-     "slot": 527387847
+     "slot": 527391381
     },
     {
      "id": "c4",
@@ -493,13 +471,13 @@
      "account": "5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H?cluster=devnet",
-     "slot": 527387847
+     "slot": 527391381
     },
     {
      "id": "c5",
      "type": "total_supply",
      "label": "Total supply",
-     "quote": "Total supply 1,000,000,000 CLRW.",
+     "quote": "Total supply 1,000,000,000 RCPTD.",
      "sourceUrl": "https://receipts.vantapointlabs.com/demo/clearwater",
      "sourceKind": "website",
      "result": "holds",
@@ -510,7 +488,7 @@
      "account": "5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H",
      "accountLabel": "Mint account",
      "explorerUrl": "https://solscan.io/account/5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H?cluster=devnet",
-     "slot": 527387847
+     "slot": 527391381
     }
    ],
    "counts": {
@@ -524,45 +502,45 @@
    "leaves": [
     {
      "kind": "report",
-     "preimage": "{\"cluster\":\"devnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://receipts.vantapointlabs.com/demo/clearwater\",\"mint\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"slot\":527387847,\"status\":\"claims\"}",
-     "hash": "5f68b31c53c36a91b0d65d657e13102514e84385d2b09e143a8b03d3b2d14f0e"
+     "preimage": "{\"cluster\":\"devnet\",\"format\":\"receipts-report/1\",\"kind\":\"report\",\"link\":\"https://receipts.vantapointlabs.com/demo/clearwater\",\"mint\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"slot\":527391381,\"status\":\"claims\"}",
+     "hash": "78128b75dba89a24a0d1ebfae87055fdfae34434b25060d1051b55b14716189f"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"mintAuthority: null\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"Mint authority revoked.\",\"result\":\"holds\",\"slot\":527387847,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
-     "hash": "6a04de16e358719f1069ec6ee3f585fde2beb05005a698ed8b5e7dc65764706e"
+     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"mintAuthority: null\",\"claimType\":\"mint_renounced\",\"kind\":\"claim\",\"quote\":\"Mint authority revoked.\",\"result\":\"holds\",\"slot\":527391381,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
+     "hash": "c3ea07c3541aea2b17e743289c1b7c649de8d3a0e28163a9b43966708e998337"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"freezeAuthority: null\",\"claimType\":\"freeze_revoked\",\"kind\":\"claim\",\"quote\":\"Freeze authority revoked, so nobody can freeze a wallet.\",\"result\":\"holds\",\"slot\":527387847,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
-     "hash": "f32484d423f21a223e58e71ae51a68e2445330862f251ed74cb9827717146db4"
+     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"freezeAuthority: null\",\"claimType\":\"freeze_revoked\",\"kind\":\"claim\",\"quote\":\"Freeze authority revoked, so nobody can freeze a wallet.\",\"result\":\"holds\",\"slot\":527391381,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
+     "hash": "823ec08571fabea4b4faedca7e8c7fc6bd789e2da426f796b549f31216b1e384"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"TransferFeeConfig: not present\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"No transfer tax.\",\"result\":\"holds\",\"slot\":527387847,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
-     "hash": "b11f88bc6135e97538d1df25e5fe80ede80483ef52a372c3019a09832b9c5dbb"
+     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"TransferFeeConfig: not present\",\"claimType\":\"zero_tax\",\"kind\":\"claim\",\"quote\":\"No transfer tax.\",\"result\":\"holds\",\"slot\":527391381,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
+     "hash": "34bb0fc5bf95b3b6086c485ea518c0d4b1b6ca6b94dab7699b4ef2a75e0f9ecb"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"metadata updateAuthority: null\",\"claimType\":\"metadata_locked\",\"kind\":\"claim\",\"quote\":\"Metadata is locked.\",\"result\":\"holds\",\"slot\":527387847,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
-     "hash": "e98f04bb20949a8f8823da233f2e9fbbaddc12be9c4c2ee1c7f7e6ade2bae147"
+     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"metadata updateAuthority: null\",\"claimType\":\"metadata_locked\",\"kind\":\"claim\",\"quote\":\"Metadata is locked.\",\"result\":\"holds\",\"slot\":527391381,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
+     "hash": "e258a1349259a68fcb3596170311a12f8f07a38438c3ab4d55fe4563b97a5028"
     },
     {
      "kind": "claim",
-     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"supply: 1000000000000000, decimals: 6\",\"claimType\":\"total_supply\",\"kind\":\"claim\",\"quote\":\"Total supply 1,000,000,000 CLRW.\",\"result\":\"holds\",\"slot\":527387847,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
-     "hash": "d2b6f55ded2d819107a87cad22b015497ee86ab46ac3367fe2fa434bc6a24574"
+     "preimage": "{\"account\":\"5yKjfxxYXAyHrt8f4XADW86TgXugy4hvNjv3vdCxV87H\",\"chainValue\":\"supply: 1000000000000000, decimals: 6\",\"claimType\":\"total_supply\",\"kind\":\"claim\",\"quote\":\"Total supply 1,000,000,000 RCPTD.\",\"result\":\"holds\",\"slot\":527391381,\"source\":\"https://receipts.vantapointlabs.com/demo/clearwater\"}",
+     "hash": "f69895a60ada42c0176c3208e5ae4a6a226ab79b667587fdf75be8d68be682cb"
     }
    ],
-   "root": "ebfc4fba17a154dd35218fbe6716ba350b7f5ebc070cb432c3d88d71f8cb3b83",
+   "root": "07b7bbbcbfa1bd41ebb32527d29dfaeed4eafd7950ac667e3bf57a8070bccb8b",
    "anchor": {
     "cluster": "devnet",
     "program": "7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb",
     "publisher": "5Ba7bTbmJdt4jqcaSE3U4mwABQKQoYApAydX9oQBod6z",
-    "account": "F6L4fipCx8mCHWypHUvFKfxjyZDM59d4hAUe4qRpeuCj",
-    "signature": "5NjSVRgf8zc9UBRhvc2BGxxkg12pmnQWN3cYfePfdfVYjWGvPz2zT7Wpg8uJA3bFfF9RsC4ZPuS82AYt1rA4z1zi",
-    "slot": 527387851,
-    "explorerTx": "https://solscan.io/tx/5NjSVRgf8zc9UBRhvc2BGxxkg12pmnQWN3cYfePfdfVYjWGvPz2zT7Wpg8uJA3bFfF9RsC4ZPuS82AYt1rA4z1zi?cluster=devnet",
-    "explorerAccount": "https://solscan.io/account/F6L4fipCx8mCHWypHUvFKfxjyZDM59d4hAUe4qRpeuCj?cluster=devnet"
+    "account": "8CZ1VE7Njs8sCYsX2Q1CCV86ZtmzVQdffAaRbCTq81B3",
+    "signature": "4Q3zoDRnfqP9haCnUg6iCa3cBmH9SwT7tq7A8TyHNmxYvA5RpGt2CR2D5kqJqynsR58C42DKGkbCu7JDh2EWEkHV",
+    "slot": 527391385,
+    "explorerTx": "https://solscan.io/tx/4Q3zoDRnfqP9haCnUg6iCa3cBmH9SwT7tq7A8TyHNmxYvA5RpGt2CR2D5kqJqynsR58C42DKGkbCu7JDh2EWEkHV?cluster=devnet",
+    "explorerAccount": "https://solscan.io/account/8CZ1VE7Njs8sCYsX2Q1CCV86ZtmzVQdffAaRbCTq81B3?cluster=devnet"
    },
    "anchorNote": "",
    "spotter": "patterns",
