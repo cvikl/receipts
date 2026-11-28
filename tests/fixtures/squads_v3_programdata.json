@@ -1,0 +1,13 @@
+{
+  "name": "squads_v3_programdata",
+  "note": "ProgramData of SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu, first 45 bytes",
+  "cluster": "mainnet-beta",
+  "address": "Q1xCTDDfdfB4jk2Wicw1HdutFVdRik5LMKYMcZdT2rU",
+  "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+  "lamports": 5528555440,
+  "executable": false,
+  "space": 794061,
+  "truncatedTo": 45,
+  "slot": 475125595,
+  "dataBase64": "AwAAAAv5qgoAAAAAACXAp0kL9hD+atgJDWt/6AsoVsOtYXVpCiDgmBYHziFl"
+}

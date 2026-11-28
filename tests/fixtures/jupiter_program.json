@@ -1,0 +1,13 @@
+{
+  "name": "jupiter_program",
+  "note": "upgradeable program, expected to have an upgrade authority",
+  "cluster": "mainnet-beta",
+  "address": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+  "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+  "lamports": 7000642197,
+  "executable": true,
+  "space": 36,
+  "truncatedTo": null,
+  "slot": 475125586,
+  "dataBase64": "AgAAADAPUGBbvrcwh4nmwPvj5KNgIENvbqDK2oAmDbRv9mCE"
+}

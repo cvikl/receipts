@@ -1,0 +1,13 @@
+{
+  "name": "jupiter_programdata",
+  "note": "ProgramData of JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4, first 45 bytes",
+  "cluster": "mainnet-beta",
+  "address": "4Ec7ZxZS6Sbdg5UGSLHbAnM7GQHp2eFd4KYWRexAipQT",
+  "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+  "lamports": 14693376760,
+  "executable": false,
+  "space": 2892269,
+  "truncatedTo": 45,
+  "slot": 475125589,
+  "dataBase64": "AwAAAMMXBxwAAAAAAbEe+teWj6Z0MSjxc2hlsqQaHI6/h5QpWLZN6DqDii95"
+}

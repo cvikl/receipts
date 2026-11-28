@@ -1,0 +1,13 @@
+{
+  "name": "squads_v3_program",
+  "note": "upgradeable-loader program, expected to have no upgrade authority",
+  "cluster": "mainnet-beta",
+  "address": "SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu",
+  "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+  "lamports": 4443440,
+  "executable": true,
+  "space": 36,
+  "truncatedTo": null,
+  "slot": 475125592,
+  "dataBase64": "AgAAAAXlb0b7noA7ZchI3d8DY2HF2/1S6wRZGx+hEh1/klJp"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ata_program",
+  "note": "Associated Token Account program, owned by BPFLoader2 (no upgrade instruction); data cut to 64 bytes",
+  "cluster": "mainnet-beta",
+  "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+  "owner": "BPFLoader2111111111111111111111111111111111",
+  "lamports": 3388612899,
+  "executable": true,
+  "space": 105032,
+  "truncatedTo": 64,
+  "slot": 475125598,
+  "dataBase64": "f0VMRgIBAQAAAAAAAAAAAAMA9wABAAAAyFQAAAAAAABAAAAAAAAAAAiYAQAAAAAAAAAAAEAAOAAEAEAACQAIAA=="
+}
