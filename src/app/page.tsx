@@ -1,5 +1,6 @@
 import { Checker, type Example } from "@/components/Checker";
 import { SolanaMark } from "@/components/SolanaMark";
+import { DEMO_PROJECTS } from "@/lib/demo-projects";
 import { PROGRAM_ID } from "@/lib/registry";
 import { EXAMPLES } from "@/lib/report/examples";
 
@@ -20,11 +21,15 @@ const TYPES: [string, string][] = [
 
 export default function Home() {
   const featured = EXAMPLES.reports.find((r) => r.id === EXAMPLES.featured) || EXAMPLES.reports[0] || null;
-  const examples: Example[] = EXAMPLES.reports.map((r) => ({
-    label: `${r.token?.symbol || "Token"}: ${r.counts.contradicted ? "a promise the chain contradicts" : "every promise holds"}`,
-    input: [r.token?.mint, r.input.url].filter(Boolean).join(" "),
-    id: r.id,
-  }));
+  const examples: Example[] = EXAMPLES.reports.map((r) => {
+    const test = DEMO_PROJECTS.find((p) => p.mint === r.token?.mint);
+    const what = r.counts.contradicted ? `${r.counts.contradicted} contradicted` : `${r.counts.holds} of ${r.claims.length} hold`;
+    return {
+      label: test ? `${test.name}, a test token: ${what}` : `${r.token?.symbol || "Token"}, a real token: ${what}`,
+      input: r.input.url || r.token?.mint || "",
+      id: r.id,
+    };
+  });
 
   return (
     <main>

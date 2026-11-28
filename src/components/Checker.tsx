@@ -84,7 +84,7 @@ export function Checker({ initial, examples, children }: { initial: Report | nul
         </div>
         {examples.length > 0 ? (
           <div className="chips">
-            <span className="chips-label">Try a real one:</span>
+            <span className="chips-label">Try one:</span>
             {examples.map((ex) => (
               <button key={ex.label} type="button" className="chip" onClick={() => { setValue(ex.input); run(ex.input); }} disabled={busy}>
                 {ex.label}

@@ -1,3 +1,4 @@
+import { DEMO_PROJECTS } from "@/lib/demo-projects";
 import type { Report, ReportClaim } from "@/lib/report/types";
 
 const short = (a: string, n = 4) => (a.length > 2 * n + 1 ? `${a.slice(0, n)}…${a.slice(-n)}` : a);
@@ -73,7 +74,12 @@ function Row({ claim, cluster, shown }: { claim: ReportClaim; cluster: string; s
 export function ReportView({ report, revealed, children }: { report: Report; revealed?: number; children?: React.ReactNode }) {
   const cluster = report.cluster === "devnet" ? "devnet" : "mainnet";
   const count = revealed ?? report.claims.length;
-  const name = report.token ? [report.token.name, report.token.symbol ? `(${report.token.symbol})` : ""].filter(Boolean).join(" ") : "";
+  const test = DEMO_PROJECTS.find((p) => p.mint === report.token?.mint);
+  const name = test
+    ? `${test.name} (${test.symbol})`
+    : report.token
+      ? [report.token.name, report.token.symbol && report.token.symbol !== report.token.name ? `(${report.token.symbol})` : ""].filter(Boolean).join(" ")
+      : "";
   return (
     <div className="report" data-report={report.id} data-status={report.status} data-reveal={revealed !== undefined ? "" : undefined}>
       <header className="report-head">
@@ -103,7 +109,7 @@ export function ReportView({ report, revealed, children }: { report: Report; rev
           {report.testToken ? (
             <div>
               <dt>Kind</dt>
-              <dd>Test token on devnet</dd>
+              <dd>Test token on devnet, made by us</dd>
             </div>
           ) : null}
         </dl>
