@@ -9,8 +9,8 @@ const sans = Instrument_Sans({ subsets: ["latin", "latin-ext"], variable: "--fon
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Provenance Receipts",
-  description: "Every AI answer gets a receipt on Solana that proves which passages it cited, so a lawyer or auditor can check it later.",
+  title: "Receipts: what they said, and what the chain says",
+  description: "Receipts reads what a Solana project promises, quotes each promise word for word, and puts it beside what the chain shows.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <path d="M2.5 1.5h15v20l-2.5-1.8-2.5 1.8-2.5-1.8-2.5 1.8-2.5-1.8-2.5 1.8z" />
                 <path d="M6 7.5h8M6 11.5h8M6 15.5h4.5" />
               </svg>
-              <span className="brand-name">Provenance Receipts</span>
+              <span className="brand-name">Receipts</span>
             </a>
             <Nav />
           </div>
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="foot">
           <div className="foot-in">
-            <span>MIT licence. Devnet only, no real funds. GDPR text from legislation.gov.uk.</span>
+            <span>MIT licence. Tokens are read from Solana mainnet; report roots are written to devnet with test funds. A report is a record of what was said and what the chain shows, not advice.</span>
           </div>
         </footer>
       </body>

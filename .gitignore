@@ -36,3 +36,7 @@ internal/
 !/README.md
 deploy/.env
 deploy/publish.sh
+
+# local working files
+data/batch/
+data/reports/

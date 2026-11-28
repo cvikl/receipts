@@ -1,15 +1,20 @@
-import { llmConfigured, DEFAULT_LLM_MODEL } from "@/lib/llm";
-import { OFFLINE_MODEL_ID } from "@/lib/answer";
-import { chainStatus } from "@/lib/server/chain";
+import { firecrawlEnabled } from "@/lib/claims/read";
+import { modelEnabled, modelName } from "@/lib/claims/model";
+import { PROGRAM_ID } from "@/lib/registry";
+import { publisherAddress } from "@/lib/report/record";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/** What this server is running on. No secrets, only which parts are switched on. */
 export async function GET() {
-  const chain = await chainStatus();
-  const llm = llmConfigured();
   return Response.json({
-    chain,
-    answerer: llm ? { mode: "llm", model: process.env.LLM_MODEL || DEFAULT_LLM_MODEL } : { mode: "offline", model: OFFLINE_MODEL_ID },
+    ok: true,
+    reader: firecrawlEnabled() ? "firecrawl" : "plain fetch",
+    spotter: modelEnabled() ? `model (${modelName()})` : "patterns",
+    mainnetRpc: process.env.HELIUS_API_KEY ? "helius" : process.env.SOLANA_MAINNET_RPC_URL ? "custom" : "public",
+    registryProgram: PROGRAM_ID.toBase58(),
+    registryCluster: "devnet",
+    publisher: publisherAddress(),
   });
 }

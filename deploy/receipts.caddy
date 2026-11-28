@@ -1,4 +1,4 @@
-# Provenance Receipts: answers with a receipt anchored on Solana devnet. Drop-in for /opt/caddy-sites.
+# Receipts: what they said, and what the chain says. Drop-in for /opt/caddy-sites.
 receipts.vantapointlabs.com {
 	encode zstd gzip
 	reverse_proxy receipts:3000 {

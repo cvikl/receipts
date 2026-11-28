@@ -1,8 +1,8 @@
 {
-  "name": "provenance-receipts",
+  "name": "receipts",
   "version": "0.1.0",
   "private": true,
-  "description": "Provenance receipts for AI answers, anchored on Solana",
+  "description": "What they said, and what the chain says: checks a Solana project's promises against the chain",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -10,20 +10,12 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "bench": "tsx scripts/bench.ts",
     "typecheck": "tsc --noEmit",
-    "program:build": "anchor build",
-    "program:test": "anchor build && cargo test -p provenance_registry",
-    "localnet": "solana-test-validator --reset --quiet --ledger .localnet --url https://api.devnet.solana.com --clone Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo --bpf-program 7ut8vsTS4a9UNZDx5jZprS9vnkZa2D3xsWJZyVjSqdJb target/deploy/provenance_registry.so",
-    "devnet:fund-info": "tsx scripts/wallet-info.ts",
-    "devnet:deploy": "solana program deploy target/deploy/provenance_registry.so --program-id target/deploy/provenance_registry-keypair.json -k .devnet/devnet-only-throwaway.json -u devnet",
-    "devnet:record": "tsx scripts/record-run.ts",
-    "demo:anchor": "tsx scripts/demo-anchor.ts",
-    "demo:verify": "tsx scripts/verify-receipt.ts",
-    "localnet:fund": "solana airdrop 10 -k .devnet/devnet-only-throwaway.json -u localhost"
+    "concept:check": "tsx scripts/concept-check.ts",
+    "program:build": "anchor build -p provenance_registry",
+    "program:test": "anchor build -p provenance_registry && cargo test -p provenance_registry"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.8.0",
     "@noble/hashes": "2.4.0",
     "@solana/web3.js": "1.98.4",
     "buffer": "6.0.3",
@@ -32,6 +24,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@solana/spl-token": "^0.4.14",
     "@types/node": "24.19.2",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
