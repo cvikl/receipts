@@ -213,6 +213,26 @@ export default function Home() {
         </dl>
       </section>
 
+      <section className="frame sec" id="deck">
+        <div className="sec-head">
+          <h2>The deck</h2>
+          <p>
+            Fourteen slides on the problem, the product and the team. <a href="/deck/receipts-deck.pdf">Download the PDF</a>.
+          </p>
+        </div>
+        <div className="deck">
+          {Array.from({ length: 14 }, (_, i) => {
+            const n = String(i + 1).padStart(2, "0");
+            return (
+              <a key={n} href={`/deck/slide-${n}.jpg`} target="_blank" rel="noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/deck/slide-${n}.jpg`} alt={`Slide ${i + 1} of 14`} width={1287} height={910} loading="lazy" />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="frame sec ends">
         <div>
           <h2>What a report is</h2>
