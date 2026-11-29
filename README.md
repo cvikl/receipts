@@ -81,7 +81,8 @@ npm run concept:check        # one probe per line of the agreed scope, against t
 | --- | --- | --- |
 | `FIRECRAWL_API_KEY` | Firecrawl reads the pages (JavaScript sites, docs) | plain fetch |
 | `GEMINI_API_KEY` | the model points at the claims | fixed patterns point at them |
-| `HELIUS_API_KEY` | Helius mainnet RPC | public Solana RPC |
+| `HELIUS_API_KEY` | Helius RPC for mainnet reads and devnet writes | public Solana RPC |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase caches every report by mint (table `reports`) | reports are kept on local disk only |
 | `SOLANA_DEVNET_SECRET_KEY` | writes report roots to devnet (a throwaway devnet key) | reports are not anchored |
 
 The program: `npm run program:test` (Anchor 1.2, Rust tests with litesvm).

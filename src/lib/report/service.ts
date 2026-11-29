@@ -5,6 +5,7 @@ import { modelEnabled, spotWithModel } from "../claims/model";
 import { anchorRoot } from "./record";
 import { SITE_ORIGIN } from "../site";
 import { saveReport } from "./store";
+import { cacheReport, cachedByMint } from "./supabase";
 import type { Report } from "./types";
 
 const cache = new Map<string, { at: number; report: Report }>();
@@ -33,9 +34,19 @@ export async function check(raw: CheckInput, caller: string): Promise<Report> {
   if (example) return example;
   const cached = cache.get(key);
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.report;
+  // A check by token address alone is answered from the Supabase cache when a full report for
+  // that mint is at most ten minutes old (this also holds across restarts of this server).
+  if (input.mint && !input.url && !input.program) {
+    const stored = await cachedByMint(input.mint, CACHE_MS);
+    if (stored && stored.anchor) {
+      cache.set(key, { at: Date.now(), report: stored });
+      return stored;
+    }
+  }
   if (!allow(caller)) throw new TooManyRequests("Too many checks from this address in the last minute. Try again shortly.");
   const report = await buildReport(input, { anchor: anchorRoot, model: modelEnabled() ? spotWithModel : undefined });
   saveReport(report);
+  await cacheReport(report);
   // A report whose root could not be written is not kept in the cache: the next run tries again.
   if (report.claims.length === 0 || report.anchor) cache.set(key, { at: Date.now(), report });
   if (cache.size > 500) cache.delete(cache.keys().next().value as string);

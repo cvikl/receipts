@@ -5,6 +5,7 @@ import { ReportView } from "@/components/ReportView";
 import { RootCheck } from "@/components/RootCheck";
 import { exampleById } from "@/lib/report/examples";
 import { loadReport } from "@/lib/report/store";
+import { cachedById } from "@/lib/report/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ReportPage({ params }: Props) {
   const { id } = await params;
-  const report = loadReport(id) || exampleById(id);
+  const report = loadReport(id) || exampleById(id) || (await cachedById(id));
   if (!report) notFound();
   return (
     <main>
