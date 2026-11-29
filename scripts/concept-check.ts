@@ -53,14 +53,22 @@ add("LABEL", "test tokens are labelled as test tokens in the report", moonpup.te
 add("2a", "Firecrawl reads the site and docs", status.reader === "firecrawl" && report.sources.some((s) => s.reader === "firecrawl"), `now: ${status.reader}`);
 add("2b", "the token metadata description is read", report.sources.some((s) => s.kind === "token description") || quiet.sources.some((s) => s.kind === "token description"));
 add("2c", "a language model points at the claims", status.spotter.startsWith("model") && report.spotter === "model", `now: ${status.spotter}`);
+// The same words in the same order. Spacing and markup differ between two renderings of a page, so the
+// comparison is made on the sequence of words and numbers, read from each page the report cites.
+const wordsOf = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}%.$]+/gu, " ").trim();
 let verbatim = report.claims.length > 0;
+let compared = 0;
+const fetched: Record<string, string> = {};
 try {
-  const page = htmlToText(await (await fetch(CLEAN.url, { signal: AbortSignal.timeout(30_000) })).text()).text.replace(/\s+/g, " ");
-  for (const c of report.claims.filter((c) => c.sourceKind === "website")) if (!page.includes(c.quote.replace(/\s+/g, " "))) verbatim = false;
+  for (const c of report.claims.filter((c) => c.sourceKind !== "token description")) {
+    if (!fetched[c.sourceUrl]) fetched[c.sourceUrl] = wordsOf(htmlToText(await (await fetch(c.sourceUrl, { signal: AbortSignal.timeout(30_000) })).text()).text);
+    compared++;
+    if (!fetched[c.sourceUrl].includes(wordsOf(c.quote))) verbatim = false;
+  }
 } catch {
   verbatim = false;
 }
-add("2d", "every quote is found word for word on the project's own page (fetched again by this probe)", verbatim, `${report.claims.length} quotes compared`);
+add("2d", "every quote is on the page it cites, word for word in the same order (each page fetched again by this probe)", verbatim && compared > 0, `${compared} quotes compared`);
 add("2e", '"No checkable claims found" when a page makes no promise, and no result is shown as holding', quiet.status !== "claims" ? quiet.claims.length === 0 && /No checkable claims found|nothing to compare/i.test(quiet.statusText) : "manual", quiet.statusText);
 
 // 3 labels and words
