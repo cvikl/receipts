@@ -226,7 +226,7 @@ export default function Home() {
             return (
               <a key={n} href={`/deck/slide-${n}.jpg`} target="_blank" rel="noreferrer">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/deck/slide-${n}.jpg`} alt={`Slide ${i + 1} of 14`} width={1287} height={910} loading="lazy" />
+                <img src={`/deck/slide-${n}.jpg`} alt={`Slide ${i + 1} of 14`} width={1270} height={716} loading="lazy" />
               </a>
             );
           })}
